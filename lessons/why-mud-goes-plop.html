@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why does mud go plop?</title>
+<link rel="stylesheet" href="lesson.css">
+</head>
+<body>
+<nav aria-label="Site">
+  <ul>
+    <li><a href="index.html">Tutorial</a></li>
+    <li><a href="../fluid-synthesiser.html">Fluid synthesiser</a></li>
+  </ul>
+</nav>
+<main>
+
+<h1>Why does mud go plop?</h1>
+<p>
+  <a href="why-honey-is-silent.html">The last lesson</a> showed that sticky liquids hardly splash, and smother small bubbles. Yet hot mud pools, porridge and lava
+  are noisy. They plop, blurt and thud. This lesson finds out where that sound comes from.
+</p>
+<p>You need square roots, and the volume of a ball, which is explained when it is needed.</p>
+<p>Headphones help. Press a play button to start a sound, and press it again to stop it early.</p>
+
+<h2>Step 1: a bubble with a lid</h2>
+<p>
+  In these pools, gas comes up from below: steam in porridge, steam and volcanic gas in mud. Large bubbles rise slowly to the top. There
+  each one pushes up a dome with a thin skin. Then the skin splits.
+</p>
+<figure>
+  <figcaption>
+    <p>A gas bubble at the surface of thick mud, seen from the side, at three moments from left to right:</p>
+    <ol>
+      <li>The dome is closed. A thin skin holds the gas in, slightly squeezed.</li>
+      <li>The skin has split. There is a small hole at the top, and gas starts to rush out.</li>
+      <li>The hole is nearly as wide as the bubble. What is left is an open bowl.</li>
+    </ol>
+  </figcaption>
+  <svg aria-hidden="true" viewBox="0 0 330 150">
+    <g fill="none" stroke="var(--accent)" stroke-width="4">
+      <path d="M5 80H20A35 35 0 0 0 90 80H105M20 80A35 35 0 0 1 90 80"/>
+      <path d="M115 80H130A35 35 0 0 0 200 80H215M130 80A35 35 0 0 1 155 47M175 47A35 35 0 0 1 200 80"/>
+      <path d="M225 80H240A35 35 0 0 0 310 80H325M240 80A35 35 0 0 1 243 66M307 66A35 35 0 0 1 310 80"/>
+    </g>
+    <path d="M165 60V20M158 30L165 20L172 30" fill="none" stroke="var(--focus)" stroke-width="3"/>
+    <text x="55" y="142" text-anchor="middle">closed</text><text x="165" y="142" text-anchor="middle">split</text><text x="275" y="142" text-anchor="middle">open</text>
+  </svg>
+</figure>
+<p>In lesson 1 the liquid did the moving. Here the liquid is too sticky. It is the gas that sings.</p>
+
+<h2>Step 2: a bottle made of mud</h2>
+<p>
+  Blow across the top of a bottle and it hums. The air inside is a spring, as in lesson 1. The weight on the spring is the plug of air in the
+  neck, which bounces in and out. Hermann von Helmholtz explained this in the 1850s.
+</p>
+<p>
+  The open bubble is a bottle too. Its hole is the neck. Two things set the note. A bigger bubble is a softer spring, so it sounds lower. A
+  wider hole lets the gas move more easily, so it sounds higher. For hot mud at 90 degrees the rule used here is:
+</p>
+<p><strong>frequency = 51,000 divided by the bubble radius in millimetres, times the square root of the opening</strong></p>
+<p>
+  The opening is the radius of the hole as a share of the radius of the bubble, from 0 for closed to 1 for fully open. For a bubble of 25 millimetres with an opening of 0.25:
+</p>
+<ol>
+  <li>51,000 divided by 25 is 2,040.</li>
+  <li>The square root of 0.25 is 0.5.</li>
+  <li>2,040 times 0.5 is 1,020 hertz.</li>
+</ol>
+<p>Try a bigger one. The radius is 100 millimetres and the opening is still 0.25. What is the frequency?</p>
+<form data-guess="big" novalidate>
+  <div class="field">
+    <label for="big">Your answer, in hertz</label>
+    <input type="number" id="big" step="any" min="0">
+  </div>
+  <button type="submit">Check my answer</button>
+  <p role="status" id="big-status"></p>
+</form>
+
+<h2>Step 3: the hole keeps growing</h2>
+<p>A real bottle has a fixed neck and a steady note. The hole in the mud widens as the skin pulls back. If it grows to four times its first width, how many times higher is the note?</p>
+<form data-guess="wider" novalidate>
+  <div class="field">
+    <label for="wider">Your answer, as a number of times</label>
+    <input type="number" id="wider" step="any" min="0">
+  </div>
+  <button type="submit">Check my answer</button>
+  <p role="status" id="wider-status"></p>
+</form>
+<p>
+  So the note slides upwards while it sounds. It also dies quickly, because a wide hole lets the sound out so easily that nothing is left to keep the gas bouncing.
+  This plays three sounds, all slowed down to a quarter of real speed so you can follow them: a small fixed hole, a fixed hole four times as wide, and a hole that grows from one to the other.
+</p>
+<button type="button" class="play" data-sound="holes">Play a small hole, a wide hole, then a growing hole</button>
+<p role="status" id="holes-status"></p>
+<p>Now the real thing at full speed: one bubble with a radius of 25 millimetres in hot mud. The computer follows the gas and the growing hole, step by tiny step.</p>
+<button type="button" class="play" data-sound="plop">Play one mud bubble</button>
+<p role="status" id="plop-status"></p>
+<p>
+  It is over in less than a hundredth of a second, too short for you to follow the slide. You hear it as a <em>plop</em>.
+  <strong>A plop is a bottle whose neck opens in an instant.</strong>
+</p>
+
+<h2>Step 4: big and small, thick and thin</h2>
+<p>These are mud bubbles of 10, 25 and 100 millimetres. They are played equally loud, though real big ones are much louder.</p>
+<button type="button" class="play" data-sound="sizes">Play 10, then 25, then 100 millimetres</button>
+<p role="status" id="sizes-status"></p>
+<p>
+  They go from a tick to a thud. Thickness matters as well, because it sets how fast the skin pulls back. This plays the same 25 millimetre bubble in hot water, in mud, and in
+  something 20 times as sticky as the mud.
+</p>
+<button type="button" class="play" data-sound="thick">Play hot water, then mud, then very thick mud</button>
+<p role="status" id="thick-status"></p>
+<p>In water the skin snaps open and the pop is bright. In mud it opens more slowly, and the pop is deeper. In the thickest, the hole opens so slowly that most of the gas leaks out
+  as a rough little puff with hardly any note. They are played equally loud here. In real life the thicker ones are quieter.</p>
+
+<h2>Step 5: a whole pool</h2>
+<p>
+  How often do bubbles burst? That depends on how much gas comes up. Suppose a pool releases 1 litre of gas each second, in bubbles with a radius of 25 millimetres.
+  The volume of a ball is 4 times pi times the radius cubed, divided by 3. For 25 millimetres that is 65.4 cubic centimetres, and a litre is 1,000 cubic centimetres. How many bubbles burst each second?
+</p>
+<form data-guess="pops" novalidate>
+  <div class="field">
+    <label for="pops">Your answer, in bubbles per second</label>
+    <input type="number" id="pops" step="any" min="0">
+  </div>
+  <button type="submit">Check my answer</button>
+  <p role="status" id="pops-status"></p>
+</form>
+<details>
+  <summary>Show the working for the volume</summary>
+  <ol>
+    <li>Work in centimetres. The radius is 2.5.</li>
+    <li>Cubed, that is 2.5 times 2.5 times 2.5, which is 15.6.</li>
+    <li>Times 4 is 62.5. Times pi is 196. Divided by 3 is 65.4.</li>
+  </ol>
+</details>
+<p>This plays that pool twice. First every bubble is the same and they come at a steady beat. Then the sizes and times are random, with the same amount of gas.</p>
+<button type="button" class="play" data-sound="pool">Play a steady pool, then a random one</button>
+<p role="status" id="pool-status"></p>
+<p>As with the brook, chance is what makes it sound natural.</p>
+
+<h2>Try your own numbers</h2>
+<p>
+  Press Enter in any box to play four seconds of your pool. You stay in the box, so you can change the number and listen again. Porridge has
+  bubbles of about 7 millimetres and a stickiness of 3. For a lava lake try 80 millimetres, 30 litres and a stickiness of 100.
+</p>
+<form id="own" novalidate>
+  <div class="field">
+    <label for="size">Typical bubble radius, in millimetres</label>
+    <input type="number" id="size" min="3" max="150" step="1" value="25" aria-describedby="size-hint">
+    <p class="hint" id="size-hint">3 to 150</p>
+  </div>
+  <div class="field">
+    <label for="gas">Gas, in litres per second</label>
+    <input type="number" id="gas" min="0.02" max="50" step="any" value="1" aria-describedby="gas-hint">
+    <p class="hint" id="gas-hint">0.02 to 50</p>
+  </div>
+  <div class="field">
+    <label for="sticky">Viscosity, in pascal seconds</label>
+    <input type="number" id="sticky" min="0.001" max="100" step="any" value="0.5" aria-describedby="sticky-hint">
+    <p class="hint" id="sticky-hint">0.001 to 100. Hot mud is about 0.5.</p>
+  </div>
+  <button type="submit" class="play">Play my pool</button>
+  <p role="status" id="own-status"></p>
+</form>
+
+<h2>How sure is this?</h2>
+<ul>
+  <li>The bottle rule is well tested for bottles. Treating a bursting bubble as a bottle with a growing neck is supported by experiments on bubbles bursting at a surface.</li>
+  <li>The shape of the bubble and the thickness of its skin are estimates, and the pitch depends on them.</li>
+  <li>Mud, porridge and lava vary enormously, so take the viscosities as rough guides.</li>
+  <li>The clumsy flap and splat of the mud itself is left out.</li>
+</ul>
+
+<h2>What this lesson leaves out</h2>
+<p>
+  Hot pools also hiss, as steam escapes through many small openings. Load "Hot mud pots" in the <a href="../fluid-synthesiser.html">fluid synthesiser</a> and press Alt+G. Then
+  set "Listen to" to "Bursting gas bubbles only", and change "Size of gas bubbles from below" to 10, and to 60.
+</p>
+<p>Next lesson: <a href="how-plinks-become-a-roar.html">How do plinks become a roar?</a></p>
+
+</main>
+
+<script src="sound.js"></script>
+<script id="lesson">
+/* The sums and sounds of this lesson, with no page or audio code, so that test/lesson-check.js can run it. */
+var Lesson = (function () {
+  'use strict';
+  var S = typeof Sound !== 'undefined' ? Sound : require('./sound.js'), PI = Math.PI;
+  function mud(mu) { return { rho: 1450, mu: mu, sigma: 0.065, yieldPa: 15, tempC: 90 }; }
+
+  // One bursting bubble of radius R metres, worked out as in the synthesiser: FluidCore.burst in fluid-synthesiser.html.
+  function burst(R, p, r, sr) {
+    var c = 331.3 * Math.sqrt(1 + p.tempC / 273.15), rg = 1.2 * (343 / c) * (343 / c);     // speed of sound and density of the hot gas
+    var film = (3e-6 + 0.012 * R * p.mu / (p.mu + 0.05)) * Math.exp(0.4 * S.gauss(r));     // thickness of the skin
+    var over = 4 * p.sigma / R + 0.7 * p.rho * S.G * R + 2 * p.yieldPa;                    // extra pressure inside
+    var V = 2.6 * R * R * R, vin = Math.sqrt(2 * p.sigma / (p.rho * film) + over * R / (p.rho * film));
+    var rate = p.sigma / (2 * p.mu * film) + over * R / (6 * p.mu * film);                 // how fast the hole grows
+    var hole = 0.03 * R, end = 0.85 * R, P = over, Q = 0, os = 4, dt = 1 / (sr * os), out = [], K = rg * c * c / V, i, push, res, M;
+    for (i = 0; i < sr * 0.12; i++) {
+      var rough = 0.6 * S.gauss(r);
+      for (var o = 0; o < os; o++) {
+        if (hole < end) hole = Math.min(end, hole + dt / (1 / (hole * rate) + 1 / vin));
+        var A = PI * hole * hole; M = rg * 1.7 * hole / A; var w2 = K / M;                 // K is the spring, M the plug of gas
+        res = rg * w2 / (2 * PI * c) + 0.5 * rg * Math.abs(Q) / (A * A) + 0.2 * Math.sqrt(w2) * M;
+        var u = Q / A; push = P + rough * 0.5 * rg * u * u;
+        Q = (Q + dt * push / M) / (1 + dt * res / M);
+        P -= dt * K * Q;
+      }
+      out.push(1.2 * (push - res * Q) / M / (2 * PI));
+      if (hole >= end && Math.abs(P) < over * 1e-3 && Math.abs(Q) * res < over * 1e-3) break;
+    }
+    for (i = Math.max(0, out.length - 32); i < out.length; i++) out[i] *= (out.length - i) / 32;
+    return out;
+  }
+  function single(mm, mu, fs) {
+    var b = burst(mm / 1000, mud(mu), S.random(3), fs), out = new Float32Array(Math.ceil(0.15 * fs)), peak = 0;
+    b.forEach(function (v) { peak = Math.max(peak, Math.abs(v)); });
+    b.forEach(function (v, i) { if (i < out.length) out[i] = 0.7 * v / peak; });
+    return out;
+  }
+  function hertz(mm, opening) { return 51000 / mm * Math.sqrt(opening); }
+
+  // A hole growing from one opening to another, at a quarter of real speed.
+  function slide(from, to, fs) {
+    var out = new Float32Array(Math.ceil(0.5 * fs)), ph = 0;
+    for (var i = 0; i < out.length; i++) {
+      var t = i / fs, x = from + (to - from) * Math.min(1, t / 0.2);
+      out[i] = 0.5 * Math.sin(ph) * Math.exp(-t / 0.09) * Math.min(1, t / 0.003);
+      ph += 2 * PI * hertz(25, x) / 4 / fs;
+    }
+    return out;
+  }
+  function pool(mm, gas, mu, seconds, steady, fs) {
+    var out = new Float32Array(Math.ceil((seconds + 0.3) * fs)), r = S.random(8);
+    var perBubble = 4 / 3 * PI * Math.pow(mm / 100, 3) * (steady ? 1 : 3.17);              // litres; random sizes hold 3.17 times as much on average
+    var n = Math.min(1500, Math.max(1, Math.round(gas * seconds / perBubble)));
+    for (var i = 0; i < n; i++) {
+      var g; do g = S.gauss(r); while (Math.abs(g) > 1.8);
+      var b = burst(mm / 1000 * (steady ? 1 : Math.exp(0.65 * g)), mud(mu), steady ? S.random(3) : r, fs), at = Math.round((steady ? i / n : r()) * seconds * fs);
+      for (var j = 0; j < b.length && at + j < out.length; j++) out[at + j] += b[j];
+    }
+    return S.level(out, 0.08);
+  }
+
+  var SOUNDS = {
+    holes: function (fs) { return [slide(0.1, 0.1, fs), slide(0.4, 0.4, fs), slide(0.1, 0.4, fs)]; },
+    plop: function (fs) { return [single(25, 0.5, fs)]; },
+    sizes: function (fs) { return [10, 25, 100].map(function (mm) { return single(mm, 0.5, fs); }); },
+    thick: function (fs) { return [0.001, 0.5, 10].map(function (mu) { return single(25, mu, fs); }); },
+    pool: function (fs) { return [pool(25, 1, 0.5, 4, true, fs), pool(25, 1, 0.5, 4, false, fs)]; },
+    own: function (fs, o) { return [pool(o.size, o.gas, o.sticky, 4, false, fs)]; }
+  };
+  function report(o) {
+    var n = o.gas / (4 / 3 * PI * Math.pow(o.size / 100, 3) * 3.17);
+    return 'About ' + +n.toPrecision(2) + ' bubbles burst each second' + (n > 375 ? ', of which 375 were played.' : n * 4 < 1 ? ', but one was played so that you could hear it.' : '.');
+  }
+
+  var QUESTIONS = {
+    big: { answer: 255, near: 3, yes: 'Yes, 255 hertz, close to middle C on a piano.', no: 'Not quite. Divide 51,000 by 100, then multiply by the square root of 0.25.', slips: [
+      [510, 'Now multiply by the square root of the opening, which is 0.5.'],
+      [127.5, 'You multiplied by 0.25. Take its square root first.'],
+      [1020, 'You divided by the square root, or used 25 millimetres. Divide 51,000 by 100, then multiply by 0.5.']] },
+    wider: { answer: 2, near: 0.02, yes: 'Yes, twice as high, which is one octave.', no: 'Not quite. The rule uses the square root of the opening.', slips: [
+      [4, 'The opening is under a square root, so the note rises by less than that.'],
+      [16, 'That is 4 squared. The rule needs the square root.'],
+      [0.5, 'That would be lower. A wider hole makes a higher note.']] },
+    pops: { answer: 15.3, near: 0.4, yes: 'Yes, about 15.', no: 'Not quite. Divide 1,000 by 65.4.', slips: [
+      [0.0654, 'It is the other way round. Divide 1,000 by 65.4.'],
+      [65400, 'You multiplied. Divide 1,000 by 65.4.']] }
+  };
+  return { render: function (name, fs, o) { return S.join(SOUNDS[name](fs, o), fs); }, report: report, QUESTIONS: QUESTIONS, burst: burst };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = Lesson;
+</script>
+<script src="player.js"></script>
+</body>
+</html>

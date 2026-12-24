@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How do plinks become a roar?</title>
+<link rel="stylesheet" href="lesson.css">
+</head>
+<body>
+<nav aria-label="Site">
+  <ul>
+    <li><a href="index.html">Tutorial</a></li>
+    <li><a href="../fluid-synthesiser.html">Fluid synthesiser</a></li>
+  </ul>
+</nav>
+<main>
+
+<h1>How do plinks become a roar?</h1>
+<p>
+  <a href="why-a-brook-babbles.html">Lesson 1</a> showed that a brook is made of ringing bubbles. A big waterfall has thousands of times more of them, yet you
+  cannot hear a single one. This lesson finds out why, and then builds a waterfall.
+</p>
+<p>You need square roots.</p>
+<p>Headphones help, because small speakers lose low notes. Press a play button to start a sound, and press it again to stop it early.</p>
+
+<h2>Step 1: when do plinks blur?</h2>
+<p>These are bubbles of 1 to 4 millimetres. There are 10 a second, then 100, then 1,000, then 10,000. All four are equally loud.</p>
+<button type="button" class="play" data-sound="counts">Play 10, 100, 1,000, then 10,000 bubbles a second</button>
+<p role="status" id="counts-status"></p>
+<p>
+  The first plinks, the second trickles, the third patters and the last hisses. The bubbles are the same kind throughout. What has changed is how many are ringing
+  at any one moment.
+</p>
+<figure>
+  <figcaption>
+    <p>Two rows of bubble rings, with time running from left to right. Each ring is a wedge that starts tall and shrinks to nothing:</p>
+    <ul>
+      <li>In the top row there are three wedges with wide gaps between them. You could count them.</li>
+      <li>In the bottom row there are so many that each starts long before the last has finished. Their edges are lost.</li>
+    </ul>
+  </figcaption>
+  <svg aria-hidden="true" viewBox="0 0 330 180">
+    <g fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="2">
+      <path d="M20 70V20L70 70zM130 70V20L180 70zM240 70V20L290 70z"/>
+      <path d="M20 160V110L70 160zM38 160V110L88 160zM50 160V110L100 160zM70 160V110L120 160zM84 160V110L134 160zM104 160V110L154 160zM118 160V110L168 160zM138 160V110L188 160zM150 160V110L200 160zM170 160V110L220 160zM188 160V110L238 160zM200 160V110L250 160zM222 160V110L272 160zM240 160V110L290 160z"/>
+    </g>
+  </svg>
+</figure>
+<p><strong>rings at one moment = bubbles per second × how long each one rings, in seconds</strong></p>
+<p>Suppose each bubble rings for 5 milliseconds, which is 0.005 seconds. With 10 bubbles a second there are 0.05 rings at one moment, so it is mostly silence. How many are there with 10,000 a second?</p>
+<form data-guess="overlap" novalidate>
+  <div class="field">
+    <label for="overlap">Your answer, in rings at one moment</label>
+    <input type="number" id="overlap" step="any" min="0">
+  </div>
+  <button type="submit">Check my answer</button>
+  <p role="status" id="overlap-status"></p>
+</form>
+
+<h2>Step 2: adding things that do not agree</h2>
+<p>
+  You might expect 100 bubbles to press on your ear 100 times as hard as one. They don't, because they are not in step. While some push, others pull, and most of it cancels.
+</p>
+<p>
+  Think of taking 100 steps, each one forwards or backwards on the toss of a coin. You won't end up 100 steps away. Typically you end about 10 steps
+  away, and 10 is the square root of 100. Pressure from unrelated bubbles adds in the same way:
+</p>
+<p><strong>pressure of many = pressure of one × square root of how many</strong></p>
+<p>How many times the pressure of one bubble do a million bubbles make?</p>
+<form data-guess="million" novalidate>
+  <div class="field">
+    <label for="million">Your answer, as a number of times</label>
+    <input type="number" id="million" step="any" min="0">
+  </div>
+  <button type="submit">Check my answer</button>
+  <p role="status" id="million-status"></p>
+</form>
+<p>
+  Something else happens as well. With enough unrelated pushes, the total stops depending on any one of them. It becomes random noise. In
+  statistics this is called the <strong>central limit theorem</strong>.
+</p>
+
+<h2>Step 3: noise with the right colour</h2>
+<p>
+  This is good news for the computer. The synthesiser's large waterfall makes about 70 million bubbles a second. Nobody could work them all out one by one. But if the result is noise, we can
+  start with noise.
+</p>
+<p>
+  Any old noise will not do. Plain white noise has every frequency in equal strength, like an untuned radio. Bubbles are strong at the notes they ring at and weak elsewhere. So the noise has to be
+  shaped until each frequency has the strength that the bubbles would give it. That pattern of strengths is called the <strong>spectrum</strong>.
+</p>
+<p>This plays three sounds: plain white noise, then 20,000 real bubbles a second, then noise shaped to have the same spectrum as those bubbles.</p>
+<button type="button" class="play" data-sound="wash">Play white noise, 20,000 bubbles, then shaped noise</button>
+<p role="status" id="wash-status"></p>
+<p>Can you tell the second from the third? No bubbles at all were used to make the third.</p>
+
+<h2>Step 4: the tempting mistake</h2>
+<p>
+  There is a cheaper trick. Work out only a few of the bubbles, and make each one louder to stand in for the rest. Suppose you work out one bubble in every 100. To keep the same
+  loudness overall, how many times stronger must its pressure be?
+</p>
+<form data-guess="stand" novalidate>
+  <div class="field">
+    <label for="stand">Your answer, as a number of times</label>
+    <input type="number" id="stand" step="any" min="0">
+  </div>
+  <button type="submit">Check my answer</button>
+  <p role="status" id="stand-status"></p>
+</form>
+<p>This plays 5,000 bubbles a second, then 50 a second that are each that much stronger. The power is the same.</p>
+<button type="button" class="play" data-sound="mistake">Play all the bubbles, then a few loud ones</button>
+<p role="status" id="mistake-status"></p>
+<p>
+  The loudness is right and the sound is wrong. The few are far enough apart to be heard singly. An early version of the synthesiser did this, and its waterfall had trickly little bubbles in it that did not belong.
+  Now it works out only the largest bubbles singly, because they are few and ring for longest. All the rest become shaped noise.
+</p>
+
+<h2>Step 5: the roar underneath</h2>
+<p>
+  Shaped bubble noise is a hiss. A waterfall also has a deep roar, and it does not come from single bubbles. It comes from the water itself, churning in great swirls. First, how fast does the
+  water land? For a fall from rest:
+</p>
+<p><strong>landing speed = square root of (2 × 9.81 × height in metres)</strong></p>
+<p>What is the landing speed after a fall of 12 metres?</p>
+<form data-guess="landing" novalidate>
+  <div class="field">
+    <label for="landing">Your answer, in metres per second</label>
+    <input type="number" id="landing" step="any" min="0">
+  </div>
+  <button type="submit">Check my answer</button>
+  <p role="status" id="landing-status"></p>
+</form>
+<p>
+  The biggest swirls are about as wide as the falling stream, say half a metre. Water at that speed crosses half a metre about 31 times a second, so the churning is centred near 31 hertz, a very deep
+  rumble. Smaller swirls add higher notes, more and more weakly.
+</p>
+<p>
+  The strength of the roar grows quickly with the amount of water and its speed. That is why a trickle babbles and a flood roars. In the brook the bubbles are louder than the roar. In
+  the waterfall it is the other way round.
+</p>
+<button type="button" class="play" data-sound="roar">Play the roar alone</button>
+<p role="status" id="roar-status"></p>
+
+<h2>Step 6: build a waterfall</h2>
+<p>Now put it together. Each of these keeps everything from the one before and adds one thing.</p>
+<h3>1. The largest bubbles</h3>
+<p>A few hundred a second, worked out one by one.</p>
+<button type="button" class="play" data-sound="build1">Play 1: large bubbles</button>
+<p role="status" id="build1-status"></p>
+<h3>2. All the small ones</h3>
+<p>Shaped noise, as in step 3. It surges a little, because water still swallows air in gulps.</p>
+<button type="button" class="play" data-sound="build2">Play 2: add the wash</button>
+<p role="status" id="build2-status"></p>
+<h3>3. The roar</h3>
+<p>Deep noise from the churning water.</p>
+<button type="button" class="play" data-sound="build3">Play 3: add the roar</button>
+<p role="status" id="build3-status"></p>
+<h3>4. The place</h3>
+<p>Echoes from the walls of a rocky gorge: 400 of them, at random times, fading over a second and a half.</p>
+<button type="button" class="play" data-sound="build4">Play 4: add the gorge</button>
+<p role="status" id="build4-status"></p>
+<p>
+  <strong>Plinks become a roar when there are too many to tell apart, and when the water itself is moving fast enough to be heard.</strong>
+</p>
+
+<h2>Try your own numbers</h2>
+<p>
+  Press Enter in either box to play two seconds of bubbles. You stay in the box, so you can change the number and listen again. Start with 20 bubbles a second and
+  keep doubling. When do you stop hearing single ones? Then see whether bigger bubbles change the answer.
+</p>
+<form id="own" novalidate>
+  <div class="field">
+    <label for="rate">Bubbles per second</label>
+    <input type="number" id="rate" min="1" max="20000" step="any" value="20" aria-describedby="rate-hint">
+    <p class="hint" id="rate-hint">1 to 20,000</p>
+  </div>
+  <div class="field">
+    <label for="size">Largest bubble radius, in millimetres</label>
+    <input type="number" id="size" min="1" max="15" step="1" value="4" aria-describedby="size-hint">
+    <p class="hint" id="size-hint">1 to 15. Sizes run from a quarter of this up to it.</p>
+  </div>
+  <button type="submit" class="play">Play my bubbles</button>
+  <p role="status" id="own-status"></p>
+</form>
+
+<h2>The four lessons together</h2>
+<ul>
+  <li>A <strong>brook babbles</strong> because falling water swallows air in gulps, and bubbles ring.</li>
+  <li><strong>Honey is silent</strong> because it flows smoothly, and smothers its bubbles.</li>
+  <li><strong>Mud plops</strong> because gas bursts out of it through a hole that opens fast.</li>
+  <li>A <strong>waterfall roars</strong> because its bubbles blur into noise, and the water itself churns.</li>
+</ul>
+
+<h2>How sure is this?</h2>
+<ul>
+  <li>The square root rule and the blurring into noise are exact mathematics, as long as the bubbles are unrelated.</li>
+  <li>The landing speed ignores the air, which slows real falls and breaks them into spray.</li>
+  <li>The roar is the least certain part. How it changes with speed and size follows simplified physics. Its overall strength was chosen by comparison with recordings.</li>
+</ul>
+
+<h2>What this lesson leaves out</h2>
+<p>
+  The waterfall here is a simple sketch. The <a href="../fluid-synthesiser.html">fluid synthesiser</a> adds drops striking rock, different sound in each ear, and the effect of distance. Load "Large waterfall", press Alt+G, and
+  use "Listen to" to hear each source alone. Then change the slope or the fall, and hear the balance shift between hiss and roar.
+</p>
+
+</main>
+
+<script src="sound.js"></script>
+<script id="lesson">
+/* The sums and sounds of this lesson, with no page or audio code, so that test/lesson-check.js can run it. */
+var Lesson = (function () {
+  'use strict';
+  var S = typeof Sound !== 'undefined' ? Sound : require('./sound.js'), WATER = S.FLUIDS.water, PI = Math.PI, SIZES = 24;
+
+  // Sizes are spread evenly by ratio, in steps, so that bubbles and shaped noise use exactly the same ones.
+  function sizes(lo, hi) { var a = []; for (var i = 0; i < SIZES; i++) a.push(lo * Math.pow(hi / lo, (i + 0.5) / SIZES)); return a; }
+  function bubbles(rate, seconds, lo, hi, fs) {
+    var out = new Float32Array(Math.ceil(seconds * fs)), r = S.random(6), all = sizes(lo, hi), n = Math.max(1, Math.round(rate * (seconds + 0.1)));
+    var early = Math.round(0.1 * fs), long = new Float32Array(out.length + early);         // start early, so the sound is already under way
+    for (var i = 0; i < n; i++) { var mm = all[Math.floor(r() * SIZES)]; S.addBubble(long, fs, r() * (seconds + 0.1), mm, WATER, mm); }
+    out.set(long.subarray(early));
+    return S.ends(out, fs);
+  }
+  function white(seconds, fs) {
+    var out = new Float32Array(Math.ceil(seconds * fs)), r = S.random(12);
+    for (var i = 0; i < out.length; i++) out[i] = S.gauss(r);
+    return S.ends(out, fs);
+  }
+  // The sound of endlessly many bubbles: random noise passed through a ringing filter for each size.
+  function wash(rate, seconds, lo, hi, fs) {
+    var out = new Float32Array(Math.ceil(seconds * fs)), r = S.random(7), early = Math.round(0.2 * fs);
+    sizes(lo, hi).forEach(function (mm) {
+      var b = S.bubble(mm, WATER), w = 2 * PI * b.hertz / Math.sqrt(1 - 1 / 6) / fs, a = Math.exp(-b.fade / fs), y1 = 0, y2 = 0;
+      var push = mm * a * Math.sin(w) * Math.sqrt(rate / SIZES / fs), c1 = 2 * a * Math.cos(w), c2 = -a * a;
+      for (var i = -early; i < out.length; i++) { var y = c1 * y1 + c2 * y2 + push * S.gauss(r); y2 = y1; y1 = y; if (i >= 0) out[i] += y; }
+    });
+    return S.ends(out, fs);
+  }
+  function rumble(speed, wide, seconds, fs) {                                              // noise, strongest near the churning frequency
+    var out = new Float32Array(Math.ceil(seconds * fs)), r = S.random(4), k = 1 - Math.exp(-2 * PI * speed / wide / fs), a = 0, b = 0, last = 0;
+    for (var i = -fs; i < out.length; i++) { a += k * (S.gauss(r) - a); b += k * (a - b); if (i >= 0) out[i] = b - last; last = b; }
+    return S.ends(out, fs);
+  }
+  function gorge(dry, fs) {
+    var out = new Float32Array(dry.length + Math.round(1.6 * fs)), r = S.random(2), low = new Float32Array(dry.length), k = 1 - Math.exp(-2 * PI * 3000 / fs), i, y = 0;
+    for (i = 0; i < dry.length; i++) { y += k * (dry[i] - y); low[i] = y; }                // rock and air take some of the high notes
+    out.set(dry);
+    for (var e = 0; e < 400; e++) {
+      var t = 0.01 + 1.5 * r(), at = Math.round(t * fs), g = 0.13 * Math.exp(-6.9 * t / 1.5) * (r() < 0.5 ? -1 : 1);
+      for (i = 0; i < low.length; i++) out[at + i] += g * low[i];
+    }
+    return out;
+  }
+  function add(parts) {                                                                    // each part is [samples, level]
+    var out = new Float32Array(parts[0][0].length);
+    parts.forEach(function (p) { S.level(p[0], p[1]).forEach(function (v, i) { out[i] += v; }); });
+    return out;
+  }
+  function surge(x, fs) {                                                                  // gulps of air: the level wanders
+    var r = S.random(15), y = 0, k = 1 - Math.exp(-2 * PI * 3 / fs);
+    for (var i = 0; i < x.length; i++) { y += k * (S.gauss(r) - y); x[i] *= Math.max(0.3, 1 + 14 * y); }
+    return x;
+  }
+  function build(stage, fs) {
+    var s = 3, parts = [[bubbles(300, s, 4, 10, fs), 0.03]];
+    if (stage > 1) parts.push([surge(wash(1e6, s, 0.4, 4, fs), fs), 0.05]);
+    if (stage > 2) parts.push([rumble(15.3, 0.5, s, fs), 0.12]);
+    var out = add(parts);
+    if (stage > 3) out = gorge(out, fs);
+    for (var i = 0, peak = 0; i < out.length; i++) peak = Math.max(peak, Math.abs(out[i]));
+    if (peak > 0.9) for (i = 0; i < out.length; i++) out[i] *= 0.9 / peak;
+    return out;
+  }
+
+  var SOUNDS = {
+    counts: function (fs) { return [10, 100, 1000, 10000].map(function (n) { return S.level(bubbles(n, 1.5, 1, 4, fs), 0.08); }); },
+    wash: function (fs) { return [S.level(white(1.5, fs), 0.08), S.level(bubbles(20000, 2, 1, 4, fs), 0.12), S.level(wash(20000, 2, 1, 4, fs), 0.12)]; },
+    mistake: function (fs) { return [5000, 50].map(function (n) { return S.level(bubbles(n, 2, 1, 4, fs), 0.08); }); },
+    roar: function (fs) { return [S.level(rumble(15.3, 0.5, 2.5, fs), 0.2)]; },
+    build1: function (fs) { return [build(1, fs)]; },
+    build2: function (fs) { return [build(2, fs)]; },
+    build3: function (fs) { return [build(3, fs)]; },
+    build4: function (fs) { return [build(4, fs)]; },
+    own: function (fs, o) { return [S.level(bubbles(o.rate, 2, o.size / 4, o.size, fs), 0.08)]; }
+  };
+  function ringing(o) { return o.rate * sizes(o.size / 4, o.size).reduce(function (s, mm) { return s + S.bubble(mm, WATER).ms / 1000 / SIZES; }, 0); }
+  function report(o) { return 'About ' + +ringing(o).toPrecision(2) + ' ringing at one moment.'; }
+
+  var QUESTIONS = {
+    overlap: { answer: 50, near: 0.5, yes: 'Yes, 50 at once. No ear could pick one out.', no: 'Not quite. Multiply 10,000 by 0.005.', slips: [
+      [50000, 'You used 5. Change 5 milliseconds to 0.005 seconds first.'],
+      [2000000, 'You divided. Multiply 10,000 by 0.005.']] },
+    million: { answer: 1000, near: 1, yes: 'Yes, a thousand times.', no: 'Not quite. Find the number that gives a million when multiplied by itself.', slips: [
+      [1000000, 'That would be true if they were all in step. They are not, so take the square root.'],
+      [500000, 'Take the square root, not half.'],
+      [100, 'That is the square root of ten thousand.']] },
+    stand: { answer: 10, near: 0.1, yes: 'Yes, ten times, which is 20 decibels.', no: 'Not quite. The other 99 are not in step, so use the square root rule.', slips: [
+      [100, 'That is how many it stands in for. They would not have been in step, so take the square root.'],
+      [9.95, 'Very close. It also counts for itself, so take the square root of 100.']] },
+    landing: { answer: 15.3, near: 0.2, yes: 'Yes, about 15 metres per second.', no: 'Not quite. Multiply 2 by 9.81 by 12, then take the square root.', slips: [
+      [235.4, 'Now take the square root.'],
+      [10.85, 'You left out the 2.'],
+      [117.7, 'You left out the 2 and the square root.']] }
+  };
+  return { render: function (name, fs, o) { return S.join(SOUNDS[name](fs, o), fs); }, report: report, QUESTIONS: QUESTIONS };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = Lesson;
+</script>
+<script src="player.js"></script>
+</body>
+</html>

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why does a brook babble?</title>
+<link rel="stylesheet" href="lesson.css">
+</head>
+<body>
+<nav aria-label="Site">
+  <ul>
+    <li><a href="index.html">Tutorial</a></li>
+    <li><a href="../fluid-synthesiser.html">Fluid synthesiser</a></li>
+  </ul>
+</nav>
+<main>
+
+<h1>Why does a brook babble?</h1>
+<p>
+  Pour water gently down the side of a glass and it is almost silent. Let it fall into a pool and it chatters.
+  The difference is air. This lesson starts with one bubble and ends with a small brook.
+</p>
+<p>You need multiplying and dividing. One optional part uses a square root.</p>
+<p>
+  Headphones help. Press a play button to start a sound, and press it again to stop it early.
+</p>
+
+<h2>Step 1: one bubble</h2>
+<p>
+  Water that falls into a pool drags a little air under with it. The water closes over the air, and a bubble is born.
+  At that moment the bubble is slightly the wrong size, so the water squeezes it. The air inside pushes back, too far,
+  and the bubble grows. Then the water squeezes it again.
+</p>
+<p>
+  This is a weight on a spring. The air is the spring and the water around it is the weight. The bubble swells and
+  shrinks hundreds or thousands of times a second, and that makes a note, like a tiny bell. Here is a bubble with a radius of 3 millimetres:
+</p>
+<button type="button" class="play" data-sound="one">Play one bubble</button>
+<p role="status" id="one-status"></p>
+<p>It is over in a few hundredths of a second. Heat leaks from the squeezed air into the water, and that soon uses up the energy.</p>
+
+<h2>Step 2: big bubbles make low notes</h2>
+<p>
+  In 1933 Marcel Minnaert worked out which note a bubble makes. For bubbles in water near the surface, the rule is very simple:
+</p>
+<p><strong>frequency in hertz = 3,290 divided by the radius in millimetres</strong></p>
+<p>Frequency is the number of swings in each second. A higher number is a higher note.</p>
+<ul>
+  <li>Radius 1 millimetre: 3,290 hertz</li>
+  <li>Radius 2 millimetres: 1,645 hertz</li>
+  <li>Radius 4 millimetres: 823 hertz</li>
+</ul>
+<button type="button" class="play" data-sound="three">Play bubbles of 1, 2 and 4 millimetres</button>
+<p role="status" id="three-status"></p>
+<p>Each bubble is twice as big as the last, so each note is one octave lower. What is the frequency of a bubble with a radius of 5 millimetres?</p>
+<form data-guess="five" novalidate>
+  <div class="field">
+    <label for="five">Your answer, in hertz</label>
+    <input type="number" id="five" step="any" min="0">
+  </div>
+  <button type="submit">Check my answer</button>
+  <p role="status" id="five-status"></p>
+</form>
+<details>
+  <summary>Where does 3,290 come from?</summary>
+  <ol>
+    <li>The stiffness of the spring is 3 times 1.4 times the air pressure, which is 101,325 pascals. That is about 425,600. The 1.4 is there because air warms up when it is squeezed quickly, and pushes back harder.</li>
+    <li>The weight is the density of water, 998 kilograms per cubic metre. Divide: 425,600 by 998 is 426.</li>
+    <li>The square root of 426 is 20.65.</li>
+    <li>Divide by 2 times pi, which is 6.283, to get 3.29. That is the frequency times the radius, with the radius in metres.</li>
+    <li>For a radius in millimetres, multiply by 1,000.</li>
+  </ol>
+  <p>A heavier liquid is a heavier weight on the spring, so its bubbles ring lower.</p>
+</details>
+
+<h2>Step 3: a mixture of sizes</h2>
+<p>This plays 24 bubbles at random moments. First they are all the same size. Then their sizes vary from 1 to 6 millimetres.</p>
+<button type="button" class="play" data-sound="mixed">Play equal bubbles, then mixed ones</button>
+<p role="status" id="mixed-status"></p>
+<p>
+  The equal ones sound like a machine tapping out a code. The mixed ones sound like water. Falling water churns, and the churning
+  tears air into bubbles of every size. The smaller sizes are the most common. The largest are limited, because fast swirls tear
+  big bubbles apart, while surface tension holds small ones together.
+</p>
+
+<h2>Step 4: the bloop</h2>
+<p>
+  Some bubbles do not hold a steady note. They rise in pitch: <em>bloop</em>. As a bubble floats up to the surface, there is less water
+  above it. Less water is less weight on the spring, so it swings faster.
+</p>
+<figure>
+  <figcaption>
+    <p>A bubble in water, seen from the side, at two moments:</p>
+    <ul>
+      <li>On the left it is deep. Its centre is three times its radius below the surface, with plenty of water above it.</li>
+      <li>On the right it has risen until its top touches the surface. Its centre is one radius down, and there is hardly any water above it.</li>
+    </ul>
+    <p>The wavy line across the top is the surface of the water.</p>
+  </figcaption>
+  <svg aria-hidden="true" viewBox="0 0 330 200">
+    <path d="M10 40q10 -10 20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0" fill="none" stroke="var(--focus)" stroke-width="3"/>
+    <circle cx="90" cy="136" r="32" fill="none" stroke="var(--accent)" stroke-width="4"/>
+    <circle cx="240" cy="75" r="32" fill="none" stroke="var(--accent)" stroke-width="4"/>
+    <text x="90" y="192" text-anchor="middle">deep: lower note</text>
+    <text x="240" y="192" text-anchor="middle">at the top: higher note</text>
+  </svg>
+</figure>
+<p>
+  When the bubble just touches the surface, a simple theory gives a frequency about 1.41 times what it was deep down. That is half an octave higher.
+  A bubble with a radius of 8 millimetres rings at 411 hertz when it is deep. What is its frequency when it touches the surface?
+</p>
+<form data-guess="top" novalidate>
+  <div class="field">
+    <label for="top">Your answer, in hertz</label>
+    <input type="number" id="top" step="any" min="0">
+  </div>
+  <button type="submit">Check my answer</button>
+  <p role="status" id="top-status"></p>
+</form>
+<button type="button" class="play" data-sound="rise">Play a bubble that stays down, then one that rises</button>
+<p role="status" id="rise-status"></p>
+
+<h2>Step 5: from a drip to a brook</h2>
+<p>
+  Now add more. This plays 8 bubbles a second, then 80, then 800. They are equally loud, so that you can compare the character.
+</p>
+<button type="button" class="play" data-sound="rates">Play 8, then 80, then 800 bubbles a second</button>
+<p role="status" id="rates-status"></p>
+<p>
+  You can count the first. The second trickles. In the third, single bubbles begin to blur together. A real brook makes far more: the synthesiser's
+  brook makes about 50,000 bubbles a second, but most are tiny and quiet.
+</p>
+<p>
+  One thing is still missing. Water does not trap air steadily. It takes gulps. A wave folds over, traps a crowd of bubbles all at once, and then
+  there is a pause. This plays 300 bubbles a second spread out evenly by chance, then the same number arriving in gulps.
+</p>
+<button type="button" class="play" data-sound="gulps">Play steady bubbles, then gulps</button>
+<p role="status" id="gulps-status"></p>
+<p>
+  The second one babbles. <strong>A brook babbles because falling water swallows air in gulps, and every bubble rings its own note.</strong>
+</p>
+
+<h2>Try your own numbers</h2>
+<p>Press Enter in either box to play three seconds of bubbles. You stay in the box, so you can change the number and listen again.</p>
+<form id="own" novalidate>
+  <div class="field">
+    <label for="size">Largest bubble radius, in millimetres</label>
+    <input type="number" id="size" min="0.5" max="15" step="0.5" value="4" aria-describedby="size-hint">
+    <p class="hint" id="size-hint">0.5 to 15. Sizes run from a quarter of this up to it.</p>
+  </div>
+  <div class="field">
+    <label for="rate">Bubbles per second</label>
+    <input type="number" id="rate" min="1" max="3000" step="10" value="60" aria-describedby="rate-hint">
+    <p class="hint" id="rate-hint">1 to 3,000</p>
+  </div>
+  <button type="submit" class="play">Play my bubbles</button>
+  <p role="status" id="own-status"></p>
+</form>
+
+<h2>How sure is this?</h2>
+<ul>
+  <li>Minnaert's rule is very well tested. Measured bubbles agree with it closely.</li>
+  <li>The rise in pitch near the surface is real. The figure of 1.41 is an approximation, and it is at its roughest when the bubble is touching the surface.</li>
+  <li>The mixture of sizes here is a simple one. The synthesiser uses sizes measured in breaking waves.</li>
+  <li>How hard each new bubble is set ringing is the least certain part.</li>
+</ul>
+
+<h2>What this lesson leaves out</h2>
+<p>
+  Falling water also makes splashes, drops and a low roar. To hear the bubbles alone in the <a href="../fluid-synthesiser.html">fluid synthesiser</a>, load
+  "Brook over small rocks", press Alt+G, and set "Listen to" to "Ringing bubbles only". Then change "Trapped bubble size" to 2, and to 0.5.
+</p>
+<p>Next lesson: <a href="why-honey-is-silent.html">Why is honey silent?</a></p>
+
+</main>
+
+<script src="sound.js"></script>
+<script id="lesson">
+/* The sums and sounds of this lesson, with no page or audio code, so that test/lesson-check.js can run it. */
+var Lesson = (function () {
+  'use strict';
+  var S = typeof Sound !== 'undefined' ? Sound : require('./sound.js'), WATER = S.FLUIDS.water;
+
+  function ring(mm, fs, seconds, rise) {                   // one bubble alone
+    var out = new Float32Array(Math.ceil(seconds * fs));
+    S.addBubble(out, fs, 0, mm, WATER, 0.5, rise);
+    return out;
+  }
+  // Bubbles at random moments. size gives each radius; gulps, if given, is how many gulps come each second.
+  function many(count, seconds, fs, size, gulps) {
+    var out = new Float32Array(Math.ceil((seconds + 0.1) * fs)), r = S.random(5), at = [], i;
+    for (i = 0; gulps && i < seconds * gulps; i++) at.push((i + 0.7 * r()) / gulps);
+    for (i = 0; i < count; i++) {
+      var mm = size(r), t = gulps ? at[Math.floor(r() * at.length)] - 0.035 * Math.log(1 - r()) : r() * seconds;
+      if (t < seconds) S.addBubble(out, fs, t, mm, WATER, mm * (0.5 + r()), r() < 0.3 ? 0.25 : 0);
+    }
+    return S.level(out);
+  }
+  function between(lo, hi) { return function (r) { return lo * Math.pow(hi / lo, r()); }; }
+
+  var SOUNDS = {
+    one: function (fs) { return [ring(3, fs, 0.2)]; },
+    three: function (fs) { return [1, 2, 4].map(function (mm) { return ring(mm, fs, 0.2); }); },
+    mixed: function (fs) { return [many(24, 2, fs, between(3, 3)), many(24, 2, fs, between(1, 6))]; },
+    rise: function (fs) { return [ring(8, fs, 0.5), ring(8, fs, 0.5, 0.25)]; },
+    rates: function (fs) { return [8, 80, 800].map(function (n) { return many(n * 2, 2, fs, between(1, 4)); }); },
+    gulps: function (fs) { return [many(900, 3, fs, between(1, 5)), many(900, 3, fs, between(1, 5), 5)]; },
+    own: function (fs, o) { return [many(Math.round(o.rate * 3), 3, fs, between(o.size / 4, o.size))]; }
+  };
+  function report(o) {
+    return 'The largest bubbles ring at ' + Math.round(3290 / o.size) + ' hertz, the smallest at ' + Math.round(3290 / o.size * 4) + '.';
+  }
+
+  var QUESTIONS = {
+    five: { answer: 658, near: 4, yes: 'Yes, 658 hertz.', no: 'Not quite. Divide 3,290 by 5.', slips: [
+      [16450, 'You multiplied. A bigger bubble makes a lower note, so divide.'],
+      [1316, 'That is for a radius of 2.5 millimetres. The rule uses the radius, not the distance right across.'],
+      [329, 'That is for a radius of 10 millimetres. The rule uses the radius, not the distance right across.']] },
+    top: { answer: 580, near: 5, yes: 'Yes, about 580 hertz.', no: 'Not quite. Multiply 411 by 1.41.', slips: [
+      [291, 'You divided. There is less water to move at the surface, so the note goes up.'],
+      [822, 'That is a whole octave. The rise is only 1.41 times.'],
+      [412.41, 'You added 1.41. Multiply instead.']] }
+  };
+  return { render: function (name, fs, o) { return S.join(SOUNDS[name](fs, o), fs); }, report: report, QUESTIONS: QUESTIONS };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = Lesson;
+</script>
+<script src="player.js"></script>
+</body>
+</html>

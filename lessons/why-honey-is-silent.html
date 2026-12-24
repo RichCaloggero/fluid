@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why is honey silent?</title>
+<link rel="stylesheet" href="lesson.css">
+</head>
+<body>
+<nav aria-label="Site">
+  <ul>
+    <li><a href="index.html">Tutorial</a></li>
+    <li><a href="../fluid-synthesiser.html">Fluid synthesiser</a></li>
+  </ul>
+</nav>
+<main>
+
+<h1>Why is honey silent?</h1>
+<p>
+  <a href="why-a-brook-babbles.html">The first lesson</a> found that a brook babbles because falling water traps bubbles, and bubbles ring.
+  Honey poured over the same rocks makes no sound you can hear. This lesson finds two reasons, and both come from one number.
+</p>
+<p>You need multiplying and dividing with small and large numbers. A calculator helps.</p>
+<p>Headphones help too. Press a play button to start a sound, and press it again to stop it early.</p>
+
+<h2>Step 1: stickiness is a number</h2>
+<p>
+  When a liquid flows, its layers slide over one another and rub. How strongly they rub is called <strong>viscosity</strong>. It is measured in
+  pascal seconds. These are typical figures at about 20 degrees:
+</p>
+<ul>
+  <li>Water: 0.001</li>
+  <li>Vegetable oil: 0.065</li>
+  <li>Maple syrup: 0.16</li>
+  <li>Honey: 10</li>
+</ul>
+<p>How many times stickier is honey than water?</p>
+<form data-guess="times" novalidate>
+  <div class="field">
+    <label for="times">Your answer, as a number of times</label>
+    <input type="number" id="times" step="any" min="0">
+  </div>
+  <button type="submit">Check my answer</button>
+  <p role="status" id="times-status"></p>
+</form>
+<p>Honey is only 1.4 times as heavy as water. Nearly everything that follows comes from the stickiness.</p>
+
+<h2>Step 2: how fast does it flow?</h2>
+<p>Let a layer of liquid run down a gentle slope. Gravity pulls it along. Rubbing holds it back, most of all at the bottom, where the liquid sticks to the ground.</p>
+<figure>
+  <figcaption>
+    <p>A layer of honey on a slope, seen from the side. Arrows show the speed at different heights in the layer:</p>
+    <ul>
+      <li>At the bottom, touching the ground, there is no arrow. The honey there does not move.</li>
+      <li>Higher up the arrows get longer.</li>
+      <li>The longest arrow is at the top surface.</li>
+    </ul>
+    <p>The arrows are all parallel. The layers slide smoothly over one another and never mix.</p>
+  </figcaption>
+  <svg aria-hidden="true" viewBox="0 0 330 200">
+    <path d="M20 130L310 180M20 40L310 90" stroke="var(--fg)" stroke-width="3" fill="none"/>
+    <g stroke="var(--accent)" stroke-width="4" fill="none">
+      <path d="M90 121l45 8m-10 -8l10 8l-12 4"/><path d="M90 99l80 14m-10 -8l10 8l-12 4"/><path d="M90 77l105 18m-10 -8l10 8l-12 4"/><path d="M90 58l118 20m-10 -8l10 8l-12 4"/>
+    </g>
+    <text x="250" y="150" text-anchor="middle">ground</text>
+    <text x="250" y="60" text-anchor="middle">surface</text>
+  </svg>
+</figure>
+<p>For a smooth layer, the average speed is:</p>
+<p><strong>speed = density × 9.81 × slope × depth × depth, divided by (3 × viscosity)</strong></p>
+<p>
+  Take honey 1 centimetre deep, which is 0.01 metres. Its density is 1,420 kilograms per cubic metre, and the slope is 0.1, meaning 1 metre down
+  for every 10 along. The 9.81 is the strength of gravity. How fast does it flow?
+</p>
+<form data-guess="speed" novalidate>
+  <div class="field">
+    <label for="speed">Your answer, in millimetres per second</label>
+    <input type="number" id="speed" step="any" min="0">
+  </div>
+  <button type="submit">Check my answer</button>
+  <p role="status" id="speed-status"></p>
+</form>
+<details>
+  <summary>Show the working</summary>
+  <ol>
+    <li>1,420 times 9.81 times 0.1 is 1,393.</li>
+    <li>Depth times depth is 0.01 times 0.01, which is 0.0001. That makes 0.1393.</li>
+    <li>3 times the viscosity of 10 is 30.</li>
+    <li>0.1393 divided by 30 is 0.00464 metres per second.</li>
+    <li>Multiply by 1,000 to get 4.6 millimetres per second.</li>
+  </ol>
+</details>
+<p>A garden snail could keep up.</p>
+
+<h2>Step 3: smooth or swirling?</h2>
+<p>
+  Put water into the same sum and you get 33 metres per second, as fast as a car on a motorway. That is clearly wrong. A film of water 1 centimetre
+  deep on that slope really runs at about 0.6 metres per second.
+</p>
+<p>
+  The rule fails because it assumes that the layers slide smoothly. Fast water breaks up into swirls, and swirls waste energy. In 1883 Osborne Reynolds
+  found a number that predicts when this happens:
+</p>
+<p><strong>Reynolds number = density × speed × depth, divided by viscosity</strong></p>
+<p>It compares how hard the liquid pushes on with how hard it rubs. For a layer like this, below about 500 the flow is smooth. Above about 2,000 it is full of swirls.</p>
+<p>For the honey it is 1,420 × 0.00464 × 0.01, divided by 10, which is about 0.0066. What is it for the water? Its density is 998, its speed 0.6, its depth 0.01 and its viscosity 0.001.</p>
+<form data-guess="reynolds" novalidate>
+  <div class="field">
+    <label for="reynolds">Your answer</label>
+    <input type="number" id="reynolds" step="any" min="0">
+  </div>
+  <button type="submit">Check my answer</button>
+  <p role="status" id="reynolds-status"></p>
+</form>
+<p>
+  The honey is nowhere near swirling. That is the first reason for the silence. Swirls throw up drops and fold in air. <strong>Smooth, slow honey does not splash,
+  and traps very few bubbles.</strong>
+</p>
+
+<h2>Step 4: a bubble that cannot ring</h2>
+<p>
+  Honey does have some bubbles in it. Why don't they ring? The liquid around a bubble has to move in and out with every swing, and moving honey takes work.
+  This plays a bubble with a radius of 3 millimetres in water, oil, maple syrup and honey. Each is given the same push.
+</p>
+<button type="button" class="play" data-sound="fluids">Play a bubble in water, oil, syrup and honey</button>
+<p role="status" id="fluids-status"></p>
+<p>The first three sound much alike. The last is a dull tick. Count how many swings each bubble makes before it has faded to about a third:</p>
+<ul>
+  <li>Water: 20 swings</li>
+  <li>Oil: 16 swings</li>
+  <li>Maple syrup: 12 swings</li>
+  <li>Honey: about half of one swing</li>
+</ul>
+<p>Something that stops within half a swing has no note at all. It is a bell packed in clay.</p>
+<p>
+  Small bubbles suffer most. Friction stops a bubble faster by the radius <em>squared</em>, so for a bubble half as big the friction is four times as quick. In honey, a
+  bubble with a radius of 1 millimetre should swing once every 0.36 milliseconds. Its ringing fades in 0.07 milliseconds. How many swings does it make?
+</p>
+<form data-guess="swings" novalidate>
+  <div class="field">
+    <label for="swings">Your answer, as a number of swings</label>
+    <input type="number" id="swings" step="any" min="0">
+  </div>
+  <button type="submit">Check my answer</button>
+  <p role="status" id="swings-status"></p>
+</form>
+<p>That is the second reason. <strong>Honey smothers its bubbles before they can ring.</strong></p>
+
+<h2>Step 5: how quiet is silent?</h2>
+<p>
+  Loudness is measured in decibels. Taking away 10 decibels leaves a tenth of the sound power. Taking away 20 leaves a hundredth. The synthesiser estimates that
+  the honey is about 60 decibels quieter than the brook. This plays the same babble at three levels: full, 20 decibels down, and 40 down.
+</p>
+<button type="button" class="play" data-sound="quieter">Play a babble, then 20 decibels down, then 40 down</button>
+<p role="status" id="quieter-status"></p>
+<p>The honey is as far below the last of those as the last is below the one before it. By how many times is the power reduced at 60 decibels down?</p>
+<form data-guess="power" novalidate>
+  <div class="field">
+    <label for="power">Your answer, as a number of times</label>
+    <input type="number" id="power" step="any" min="0">
+  </div>
+  <button type="submit">Check my answer</button>
+  <p role="status" id="power-status"></p>
+</form>
+<p>
+  The softest sound a person with good hearing can notice is about 0 decibels, and the honey is close to that. A quiet room is around 30. So you
+  would never hear it.
+</p>
+
+<h2>Try your own numbers</h2>
+<p>
+  Press Enter in either box to play one bubble three times. You stay in the box, so you can change the number and listen again. Keep raising the
+  viscosity. When does the note disappear?
+</p>
+<form id="own" novalidate>
+  <div class="field">
+    <label for="sticky">Viscosity, in pascal seconds</label>
+    <input type="number" id="sticky" min="0.001" max="100" step="any" value="0.1" aria-describedby="sticky-hint">
+    <p class="hint" id="sticky-hint">0.001 to 100. Warm honey is thinner than cold honey.</p>
+  </div>
+  <div class="field">
+    <label for="size">Bubble radius, in millimetres</label>
+    <input type="number" id="size" min="1" max="20" step="1" value="3" aria-describedby="size-hint">
+    <p class="hint" id="size-hint">1 to 20</p>
+  </div>
+  <button type="submit" class="play">Play my bubble</button>
+  <p role="status" id="own-status"></p>
+</form>
+<p>Big bubbles still ring in quite sticky liquids. That is a clue for the next lesson.</p>
+
+<h2>How sure is this?</h2>
+<ul>
+  <li>The speed of a smooth layer and the friction on a bubble are standard results.</li>
+  <li>The limits of 500 and 2,000 are rough. The change from smooth to swirling is gradual, and depends on how rough the ground is.</li>
+  <li>The viscosity of honey varies a great deal with its type, water content and warmth.</li>
+  <li>The 60 decibels is an estimate of the right size, not a measurement.</li>
+</ul>
+
+<h2>What this lesson leaves out</h2>
+<p>
+  To compare for yourself, load "Honey over rocks" in the <a href="../fluid-synthesiser.html">fluid synthesiser</a> and press Alt+G. The page makes it loud enough to hear, and
+  tells you by how much. Then lower the viscosity from 10 to 0.1 and hear it come to life.
+</p>
+<p>Next lesson: <a href="why-mud-goes-plop.html">Why does mud go plop?</a></p>
+
+</main>
+
+<script src="sound.js"></script>
+<script id="lesson">
+/* The sums and sounds of this lesson, with no page or audio code, so that test/lesson-check.js can run it. */
+var Lesson = (function () {
+  'use strict';
+  var S = typeof Sound !== 'undefined' ? Sound : require('./sound.js'), F = S.FLUIDS;
+
+  function thrice(mm, fluid, fs) {
+    var out = new Float32Array(Math.ceil(1.1 * fs));
+    [0, 0.35, 0.7].forEach(function (t) { S.addBubble(out, fs, t, mm, fluid, 0.6); });
+    return out;
+  }
+  function babble(fs, decibels) {
+    var out = new Float32Array(Math.ceil(2 * fs)), r = S.random(9), at = [], i;
+    for (i = 0; i < 9; i++) at.push((i + 0.7 * r()) / 5);
+    for (i = 0; i < 500; i++) {
+      var mm = Math.pow(5, r()), t = at[Math.floor(r() * 9)] - 0.035 * Math.log(1 - r());
+      if (t < 1.9) S.addBubble(out, fs, t, mm, F.water, mm * (0.5 + r()), r() < 0.3 ? 0.25 : 0);
+    }
+    S.level(out);
+    for (i = 0; i < out.length; i++) out[i] *= Math.pow(10, -decibels / 20);
+    return out;
+  }
+
+  var SOUNDS = {
+    fluids: function (fs) { return ['water', 'oil', 'syrup', 'honey'].map(function (k) { var out = new Float32Array(Math.ceil(0.2 * fs)); S.addBubble(out, fs, 0, 3, F[k], 0.6); return out; }); },
+    quieter: function (fs) { return [0, 20, 40].map(function (d) { return babble(fs, d); }); },
+    own: function (fs, o) { return [thrice(o.size, { rho: 1200, mu: o.sticky }, fs)]; }
+  };
+  function report(o) {
+    var b = S.bubble(o.size, { rho: 1200, mu: o.sticky });
+    if (b.swings < 0.16) return 'It is smothered at once, and makes no sound at all.';
+    return b.swings < 1 ? 'It fades in ' + +b.swings.toPrecision(2) + ' of a swing, so it has no note.' : 'It rings at ' + Math.round(b.hertz) + ' hertz and fades in ' + +b.swings.toPrecision(2) + ' swings.';
+  }
+
+  var QUESTIONS = {
+    times: { answer: 10000, near: 10, yes: 'Yes, ten thousand times.', no: 'Not quite. Divide 10 by 0.001.', slips: [
+      [0.01, 'You multiplied. Divide 10 by 0.001.'],
+      [0.0001, 'That is how sticky water is compared with honey. Turn it round.'],
+      [1000, 'That would be for a viscosity of 1. Honey is 10.']] },
+    speed: { answer: 4.64, near: 0.15, yes: 'Yes, about 4.6 millimetres per second.', no: 'Not quite. Work out the top line first, then divide by 30, then multiply by 1,000 to get millimetres.', slips: [
+      [0.00464, 'That is right in metres per second. Multiply by 1,000 to get millimetres.'],
+      [13.93, 'You divided by 10. The rule divides by 3 times the viscosity.'],
+      [464, 'Multiply by the depth twice, not once.'],
+      [139.3, 'You have not divided by 30 yet.']] },
+    reynolds: { answer: 5988, near: 100, yes: 'Yes, about 6,000. The water is full of swirls.', no: 'Not quite. Multiply 998 by 0.6 and by 0.01, then divide by 0.001.', slips: [
+      [5.988, 'Now divide by the viscosity, 0.001.'],
+      [0.005988, 'You multiplied by the viscosity. Divide by it instead.'],
+      [598800, 'You left out the depth of 0.01.']] },
+    swings: { answer: 0.194, near: 0.012, yes: 'Yes, about a fifth of one swing.', no: 'Not quite. Divide the time it lasts by the time for one swing.', slips: [
+      [5.14, 'It is the other way round. Divide 0.07 by 0.36.'],
+      [0.0252, 'You multiplied. Divide 0.07 by 0.36.']] },
+    power: { answer: 1000000, near: 1, yes: 'Yes, a million times.', no: 'Not quite. Every 10 decibels divides the power by ten, and there are six tens in 60.', slips: [
+      [60, 'Decibels do not work like that. Every 10 decibels divides the power by ten.'],
+      [600, 'Multiply six tens together: 10 × 10 × 10 × 10 × 10 × 10.'],
+      [1000, 'That is how much the pressure falls. The power falls by that number times itself.']] }
+  };
+  return { render: function (name, fs, o) { return S.join(SOUNDS[name](fs, o), fs); }, report: report, QUESTIONS: QUESTIONS };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = Lesson;
+</script>
+<script src="player.js"></script>
+</body>
+</html>

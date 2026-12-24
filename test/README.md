@@ -21,6 +21,7 @@ Run these from the project folder.
 - `bun test/browser-check.js controls` opens the page in a hidden browser and checks labels, Alt+G, Alt+S, focus, and tuning to a recording.
 - `bun test/browser-check.js auto` checks that changes stay silent until Alt+G and then play at once, using real key presses.
 - `bun test/browser-check.js scenes` plays every scene in a hidden browser.
+- `bun test/lesson-check.js 1` checks lesson 1 of the tutorial: the sums in its text, its sounds, its answers and its page. Use 1, 2, 3 or 4.
 
 After `scenes` or `summary` you can add a word, such as `brook`, to limit the run, and then a random seed. A share such as `1/4` runs a quarter of the work, so four runs can go at once.
 
