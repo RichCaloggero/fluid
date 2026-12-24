@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluid synthesiser</title>
+<style>
+  :root{
+    --bg:#101318; --panel:#171c24; --line:#2c3542; --fg:#e8edf3;
+    --dim:#a9b6c6; --accent:#ffd479; --focus:#7fd4ff;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#fbfaf7; --panel:#ffffff; --line:#ccd3dc; --fg:#12161c;
+           --dim:#4c5766; --accent:#8a5a00; --focus:#0b5fa5; }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:1.25rem; background:var(--bg); color:var(--fg);
+    font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    max-width:62rem; margin-inline:auto;
+  }
+  h1{font-size:1.55rem; margin:0 0 .35rem}
+  h2{font-size:1.15rem; margin:2rem 0 .5rem; padding-bottom:.25rem; border-bottom:1px solid var(--line)}
+  h3{font-size:1rem; margin:1.2rem 0 .4rem}
+  p{margin:.5rem 0}
+  .lede{color:var(--dim); max-width:48rem}
+  a{color:var(--focus)}
+  :focus-visible{outline:3px solid var(--focus); outline-offset:2px}
+  #status{
+    margin:1rem 0; padding:.7rem .9rem; background:var(--panel);
+    border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:4px;
+  }
+  .row{display:flex; flex-wrap:wrap; gap:.5rem; margin:.6rem 0}
+  button{
+    font:inherit; padding:.5rem .9rem; border-radius:5px; cursor:pointer;
+    background:var(--panel); color:var(--fg); border:1px solid var(--line);
+  }
+  button:hover:not(:disabled):not([aria-disabled="true"]){border-color:var(--focus)}
+  button:disabled,button[aria-disabled="true"]{opacity:.5; cursor:default}
+  button.primary{background:var(--accent); color:#101318; border-color:var(--accent); font-weight:600}
+  @media (prefers-color-scheme: light){ button.primary{color:#fff; background:#8a5a00} }
+  fieldset{
+    border:1px solid var(--line); border-radius:6px; padding:.75rem 1rem 1rem;
+    margin:1rem 0; background:var(--panel);
+  }
+  legend{font-weight:600; padding:0 .4rem}
+  .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(16rem,1fr)); gap:1rem}
+  .ctl label{display:block; font-weight:600; margin-bottom:.15rem}
+  .ctl input,.ctl select{
+    font:inherit; width:100%; padding:.4rem .5rem; border-radius:4px;
+    border:1px solid var(--line); background:var(--bg); color:var(--fg);
+  }
+  .ctl .hint{margin:.2rem 0 0; font-size:.85rem; color:var(--dim)}
+  .ctl.check{display:flex; gap:.5rem; align-items:flex-start}
+  .ctl.check input{width:auto; margin-top:.35rem}
+  .ctl.check label{font-weight:400}
+  dl{display:grid; grid-template-columns:auto 1fr; gap:.3rem 1rem; margin:.5rem 0}
+  dt{font-weight:600}
+  dd{margin:0; font-variant-numeric:tabular-nums}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.9em}
+  .note{color:var(--dim)}
+  footer{margin:2.5rem 0 1rem; color:var(--dim); font-size:.9rem}
+  table{border-collapse:collapse; margin:1rem 0}
+  caption{text-align:left; font-weight:600; padding:.3rem 0}
+  th,td{border:1px solid var(--line); padding:.3rem .6rem; text-align:left}
+</style>
+</head>
+<body>
+<main>
+<h1>Fluid synthesiser</h1>
+<p class="lede">
+  The sound of any fluid flowing over any surface, worked out from the physics of bubbles, drops and
+  turbulence. No recordings are used to make the sound. Every control changes a physical quantity.
+</p>
+
+<p id="status" role="status" aria-live="polite">Ready. Choose a scene or set the parameters, then press Alt+G to play.</p>
+
+<h2>Playback</h2>
+<p class="note">Nothing plays until you press Alt+G, so you can set things up first. After that, changing any parameter plays the new sound straight away, and the old sound carries on until the new one is ready. Stopping lets you set things up in silence again. If you type a number, press Enter or Tab to apply it. Alt+G plays, and Alt+S stops, from anywhere on the page. Your focus never moves. The sound loops without a join until you stop it.</p>
+<div class="row">
+  <button type="button" id="gen" class="primary" aria-keyshortcuts="Alt+G">Generate and play</button>
+  <button type="button" id="replay" aria-disabled="true">Play again</button>
+  <button type="button" id="stop" aria-disabled="true" aria-keyshortcuts="Alt+S">Stop</button>
+  <button type="button" id="dl" aria-disabled="true">Download WAV</button>
+</div>
+
+<h2>Scenes</h2>
+<p class="note">Each scene sets every parameter at once. If a sound is playing, the scene replaces it. Otherwise press Alt+G to hear it.</p>
+<div class="row" id="presets"></div>
+
+<h2>Parameters</h2>
+<p class="note">In a number field, Up and Down Arrow change the value by 1 percent. Hold the key to go further; if a sound is playing, the new one follows when you let go. Control with Up or Down Arrow changes it by 1. Scales from 0 to 1 move by 0.01, and counts by 1.</p>
+<form id="params" onsubmit="return false"></form>
+
+<h2>Compare with a real recording</h2>
+<p class="note">Choose an audio file of a real fluid. It stays on your computer. Up to the first 20 seconds are measured. Tuning changes the flow, the surface sizes and the gas to match it, but not the fluid.</p>
+<div class="ctl"><label for="file">Recording</label><input id="file" type="file" accept="audio/*"></div>
+<div class="row">
+  <button type="button" id="playref" aria-disabled="true">Play recording</button>
+  <button type="button" id="fit" aria-disabled="true">Tune to the recording</button>
+</div>
+
+<h2>Measurements</h2>
+<p id="summary">Nothing measured yet.</p>
+<div id="tables"></div>
+
+<h2>Computed physics</h2>
+<p class="note">Figures from the most recent generation.</p>
+<dl id="readout"><dt>Status</dt><dd>Nothing generated yet.</dd></dl>
+
+<h2>How it works</h2>
+
+<h3>The flow</h3>
+<p>
+  Gravity pulls the layer downhill. Stickiness (viscosity) and rough ground hold it back. The speed is where those balance,
+  so you set depth and slope and the page works out the speed. Mud, porridge and lava also have a yield stress: below it they do not move at all.
+</p>
+
+<h3>Four sources of sound</h3>
+<ul>
+  <li><strong>Ringing bubbles.</strong> Where fluid lands fast enough it folds in air. Each new bubble rings like a tiny bell, at the
+      Minnaert pitch: about 3 kHz for a radius of 1 millimetre in water, lower for bigger bubbles. Sticky fluids damp the ringing, so
+      they sound duller. This is most of the babble of a brook.</li>
+  <li><strong>Drops and splashes.</strong> A fast, runny sheet breaks into drops. Each pushes on the surface for a fraction of a millisecond.
+      A hard surface gives a bright tick, a soft one a dull pat. Metal and wood also ring.</li>
+  <li><strong>Bursting bubbles.</strong> Gas coming up through thick fluid makes domes. When the skin splits, the gas inside
+      rings like a bottle whose neck is quickly widening. This is the plop of mud and porridge.</li>
+  <li><strong>Roar.</strong> The deep push of churning fluid, clouds of bubbles swelling together, and the rush of escaping gas.</li>
+</ul>
+<p>Use the "Listen to" control to hear each source alone.</p>
+
+<h3>Why honey is silent</h3>
+<p>
+  A trickle of honey is slow and smooth. It does not splash. It folds in very little air, and its stickiness smothers small bubbles
+  before they can ring. The page tells you that you would hear nothing, and how far the sound had to be amplified.
+</p>
+
+<h3>From physics</h3>
+<ul>
+  <li>Bubble pitch, with surface tension and viscosity, and ring time from heat loss, viscosity and radiation.</li>
+  <li>The rising chirp of a bubble near the surface, by a mirror-image approximation.</li>
+  <li>Bubble sizes: the two-slope distribution of Deane and Stokes, with its break at the largest bubble turbulence leaves whole.</li>
+  <li>The burst of each gas bubble: a step-by-step simulation of the gas rushing through the growing hole.</li>
+  <li>Whether the fluid moves, splashes or traps air, from its density, viscosity, surface tension and yield stress.</li>
+</ul>
+
+<h3>Approximations and guesses</h3>
+<ul>
+  <li>The percentage of trapped air is a dial. It is not predicted.</li>
+  <li>Every spill point has the same width, depth and speed of flow.</li>
+  <li>How hard each new bubble is set ringing, and the strength of the roar and gas rush, were chosen by comparison with recordings.</li>
+  <li>Sound levels in decibels are estimates of the right order, not predictions.</li>
+  <li>Fluid properties are typical values. Real mud, porridge and lava vary enormously.</li>
+  <li>Places are diffuse reverberation with a chosen decay, not a model of a particular cave or gorge.</li>
+  <li>Very dense flows draw a random share of the bubbles and drops, each one louder, to keep the same average power.</li>
+  <li>Left out: rocks knocking, waves, and the resonance of a bottle or glass being filled.</li>
+</ul>
+</main>
+<footer>Runs entirely in the browser. Web Audio for playback, plain JavaScript for the physics.</footer>
+
+<script id="core">
+/* ============================================================
+   FluidCore: the sound of a fluid flowing over a surface.
+   Pure computation: no DOM, no Web Audio. Pressures are in pascals.
+   ============================================================ */
+(function (root) {
+  'use strict';
+  var FC = {};
+  var PI = Math.PI, G = 9.81, P0 = 101325, GAMMA = 1.4, RHO_AIR = 1.2, C_AIR = 343, C_LIQ = 1481, D_AIR = 2.1e-5;
+  var MAX_BUBBLES = 9000, MAX_DROPS = 4000, MAX_BURSTS = 400, GAS_SPREAD = 0.65, KICK = 7, HISS = 2;   // most events drawn per second
+
+  /* ---------- what is flowing ----------
+     rho density kg/m3, mu viscosity Pa s, sigma surface tension N/m,
+     yieldPa stress needed before it moves at all, Pa, tempC temperature */
+  FC.FLUIDS = {
+    water:    { label: 'Water',               rho: 998,   mu: 0.001,  sigma: 0.0728, yieldPa: 0,   tempC: 15 },
+    seawater: { label: 'Sea water',           rho: 1025,  mu: 0.0011, sigma: 0.0735, yieldPa: 0,   tempC: 15 },
+    milk:     { label: 'Milk',                rho: 1030,  mu: 0.002,  sigma: 0.047,  yieldPa: 0,   tempC: 10 },
+    alcohol:  { label: 'Alcohol (ethanol)',   rho: 789,   mu: 0.0012, sigma: 0.0223, yieldPa: 0,   tempC: 20 },
+    oil:      { label: 'Vegetable oil',       rho: 915,   mu: 0.065,  sigma: 0.033,  yieldPa: 0,   tempC: 20 },
+    syrup:    { label: 'Maple syrup',         rho: 1320,  mu: 0.16,   sigma: 0.075,  yieldPa: 0,   tempC: 20 },
+    honey:    { label: 'Honey',               rho: 1420,  mu: 10,     sigma: 0.055,  yieldPa: 0,   tempC: 20 },
+    thinmud:  { label: 'Thin mud',            rho: 1250,  mu: 0.05,   sigma: 0.07,   yieldPa: 1,   tempC: 15 },
+    mud:      { label: 'Thick hot mud',       rho: 1450,  mu: 0.5,    sigma: 0.065,  yieldPa: 15,  tempC: 90 },
+    porridge: { label: 'Porridge',            rho: 1060,  mu: 3,      sigma: 0.055,  yieldPa: 20,  tempC: 95 },
+    lava:     { label: 'Lava (basalt)',       rho: 2600,  mu: 100,    sigma: 0.35,   yieldPa: 20,  tempC: 1150 },
+    mercury:  { label: 'Mercury',             rho: 13534, mu: 0.0015, sigma: 0.485,  yieldPa: 0,   tempC: 20 }
+  };
+
+  /* ---------- what it flows over ----------
+     rock size of the bumps m (drag only), drop fall at each obstacle m, hard 0 to 1,
+     pool share of the falling fluid that lands in more fluid, ring what the surface does when struck */
+  FC.SURFACES = {
+    pebbles: { label: 'Small rocks',        rock: 0.08, drop: 0.04, hard: 0.9, pool: 0.9,  ring: 'none' },
+    boulders:{ label: 'Boulders',           rock: 0.4,  drop: 0.35, hard: 1,   pool: 0.8,  ring: 'none' },
+    ledge:   { label: 'Rock ledge or fall', rock: 0.3,  drop: 1.5,  hard: 1,   pool: 0.7,  ring: 'none' },
+    slab:    { label: 'Smooth rock slab',   rock: 0.01, drop: 0.005, hard: 1,  pool: 0.5,  ring: 'none' },
+    gravel:  { label: 'Gravel',             rock: 0.02, drop: 0.02, hard: 0.7, pool: 0.4,  ring: 'none' },
+    sand:    { label: 'Sand',               rock: 0.01, drop: 0.01, hard: 0.1, pool: 0.5,  ring: 'none' },
+    moss:    { label: 'Moss and leaves',    rock: 0.05, drop: 0.05, hard: 0.15, pool: 0.4, ring: 'none' },
+    metal:   { label: 'Sheet metal',        rock: 0.002,drop: 0.1,  hard: 1,   pool: 0.2,  ring: 'metal' },
+    wood:    { label: 'Wooden boards',      rock: 0.005,drop: 0.08, hard: 0.7, pool: 0.3,  ring: 'wood' },
+    still:   { label: 'Pool of itself',     rock: 0.1,  drop: 0,    hard: 0.5, pool: 1,    ring: 'none' }
+  };
+
+  /* ---------- where you are ----------
+     rt decay times (RT60) in s for lows, mids and highs; wetDb level against the direct sound at 2 m;
+     first arrival of reflections, s; early count of separate early reflections */
+  FC.PLACES = {
+    open:    { label: 'Open ground',         rt: [0.3, 0.25, 0.15], wetDb: -24, first: 0.004, early: 2 },
+    forest:  { label: 'Forest',              rt: [0.9, 0.8, 0.4],   wetDb: -17, first: 0.012, early: 10 },
+    gorge:   { label: 'Rocky gorge',         rt: [1.6, 1.4, 0.7],   wetDb: -9,  first: 0.010, early: 8 },
+    cave:    { label: 'Cave',                rt: [3.2, 2.4, 1.0],   wetDb: -1,  first: 0.006, early: 12 },
+    culvert: { label: 'Culvert or tunnel',   rt: [1.8, 1.2, 0.5],   wetDb: 0,   first: 0.002, early: 16 },
+    room:    { label: 'Kitchen',             rt: [0.5, 0.45, 0.35], wetDb: -6,  first: 0.002, early: 12 }
+  };
+
+  FC.DEFAULTS = {
+    fluid: 'water', rho: 998, mu: 0.001, sigma: 0.0728, yieldPa: 0, tempC: 15,
+    surface: 'pebbles', rock: 0.08, drop: 0.04, hard: 0.9, pool: 0.9, ring: 'none',
+    depth: 0.05, slope: 3, width: 0.08, sites: 8, air: 0.1,
+    gas: 0, gasR: 10,
+    place: 'open', wet: 1, distance: 2, seed: 1, loop: 20, hear: 'all'
+  };
+
+  /* ---------- ready-made scenes; like = the recording in test/recordings each is compared with ---------- */
+  function scene(name, fluid, surface, place, more, like) {
+    var f = FC.FLUIDS[fluid], s = FC.SURFACES[surface];
+    return { name: name, like: like, p: Object.assign({}, FC.DEFAULTS,
+      { fluid: fluid, rho: f.rho, mu: f.mu, sigma: f.sigma, yieldPa: f.yieldPa, tempC: f.tempC },
+      { surface: surface, rock: s.rock, drop: s.drop, hard: s.hard, pool: s.pool, ring: s.ring }, { place: place }, more) };
+  }
+  FC.PRESETS = [
+    scene('Brook over small rocks', 'water', 'pebbles', 'open', { depth: 0.08, slope: 3, width: 0.03, rock: 0.03, drop: 0.07, sites: 14, air: 1.3, distance: 1.5 }, 'water-brook-over-rocks'),
+    scene('Fast alpine brook', 'water', 'pebbles', 'forest', { depth: 0.05, slope: 8, width: 0.05, rock: 0.05, drop: 0.2, pool: 0.5, sites: 20, air: 0.5, distance: 2 }, 'water-alpine-brook'),
+    scene('Mountain river', 'water', 'boulders', 'forest', { depth: 0.15, slope: 3, width: 0.25, rock: 0.25, drop: 0.3, pool: 0.45, sites: 24, air: 4, distance: 3 }, 'water-mountain-river'),
+    scene('Small waterfall', 'water', 'ledge', 'forest', { depth: 0.05, slope: 5, width: 0.15, rock: 0.15, drop: 0.4, pool: 0.4, sites: 20, air: 0.8, distance: 2 }, 'water-small-waterfall'),
+    scene('Large waterfall', 'water', 'ledge', 'gorge', { depth: 0.4, slope: 4, width: 0.47, rock: 0.47, drop: 4, pool: 0.4, sites: 12, air: 2, distance: 15 }, 'water-large-waterfall'),
+    scene('Stream in a cave', 'water', 'pebbles', 'cave', { depth: 0.025, slope: 3, width: 0.04, rock: 0.04, drop: 0.5, pool: 0.3, sites: 3, air: 10, distance: 2 }, 'water-stream-in-cave'),
+    scene('Stream in a culvert', 'water', 'slab', 'culvert', { depth: 0.005, slope: 0.5, width: 0.08, drop: 0.15, pool: 0.9, sites: 6, air: 0.5, distance: 2 }, 'water-stream-in-culvert'),
+    scene('Pipe spilling onto gravel', 'water', 'gravel', 'open', { depth: 0.015, slope: 3, width: 0.08, drop: 1.2, pool: 0.1, sites: 1, air: 1.3, distance: 0.7 }, 'water-pipe-onto-gravel'),
+    scene('Downspout into a puddle', 'water', 'slab', 'open', { depth: 0.012, slope: 10, width: 0.05, drop: 0.8, pool: 0.2, sites: 2, air: 10, distance: 0.7 }, 'water-downspout-into-puddle'),
+    scene('Water over sheet metal', 'water', 'metal', 'open', { depth: 0.005, slope: 5, width: 0.03, drop: 0.15, sites: 3, air: 1, distance: 1 }),
+    scene('Milk poured into a pan', 'milk', 'metal', 'room', { depth: 0.01, slope: 20, width: 0.015, drop: 0.2, pool: 0.8, sites: 1, air: 5, distance: 0.5 }),
+    scene('Oil glugging out', 'oil', 'still', 'room', { depth: 0.02, slope: 30, width: 0.02, rock: 0.002, drop: 0.12, sites: 1, air: 1.5, gas: 0.2, gasR: 14, distance: 0.4 }, 'oil-pouring-into-bottle'),
+    scene('Honey over rocks', 'honey', 'pebbles', 'room', { depth: 0.02, slope: 30, width: 0.08, sites: 2, distance: 0.3 }),
+    scene('Porridge on the boil', 'porridge', 'still', 'room', { depth: 0.05, slope: 0, width: 0.1, sites: 4, gas: 0.6, gasR: 7, distance: 0.4 }, 'porridge-boiling'),
+    scene('Hot mud pots', 'mud', 'still', 'open', { depth: 0.3, slope: 0, width: 0.1, sites: 8, gas: 30, gasR: 25, distance: 2 }, 'mud-pots-yellowstone'),
+    scene('Mud volcano', 'mud', 'still', 'open', { depth: 0.3, slope: 0, width: 0.1, sites: 3, gas: 20, gasR: 40, tempC: 25, distance: 1 }, 'mud-volcanoes'),
+    scene('Lava lake', 'lava', 'still', 'gorge', { depth: 5, slope: 0, width: 0.1, sites: 24, gas: 30, gasR: 80, distance: 100 }, 'lava-lake'),
+    scene('Mercury over small rocks', 'mercury', 'pebbles', 'room', { depth: 0.01, slope: 5, width: 0.08, sites: 3, air: 1, distance: 1 })
+  ];
+
+  /* ---------- random numbers ---------- */
+  function rng(seed) {
+    var a = Math.imul(seed, 2654435761) >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function gauss(r) { return Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * PI * r()); }
+  function expo(r) { return -Math.log(1 - r()); }
+
+  /* ---------- FFT, in place, radix 2 ---------- */
+  var tw = {};
+  function fft(re, im, inverse) {
+    var n = re.length, i, j, k, t, w = tw[n];
+    if (!w) { w = tw[n] = { c: new Float64Array(n / 2), s: new Float64Array(n / 2) };
+      for (i = 0; i < n / 2; i++) { w.c[i] = Math.cos(2 * PI * i / n); w.s[i] = Math.sin(2 * PI * i / n); } }
+    for (i = 1, j = 0; i < n; i++) {
+      var bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit;
+      if (i < j) { t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+    }
+    var sg = inverse ? 1 : -1;
+    for (var half = 1; half < n; half <<= 1) {
+      var step = n / (2 * half);
+      for (i = 0; i < n; i += 2 * half) for (j = i, k = 0; j < i + half; j++, k += step) {
+        var wr = w.c[k], wi = sg * w.s[k], q = j + half, xr = re[q] * wr - im[q] * wi, xi = re[q] * wi + im[q] * wr;
+        re[q] = re[j] - xr; im[q] = im[j] - xi; re[j] += xr; im[j] += xi;
+      }
+    }
+    if (inverse) for (i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
+  }
+
+  /* ---------- the flow, from depth, slope and stickiness ---------- */
+  FC.flow = function (p) {
+    var S = Math.sin(Math.atan(p.slope / 100)), h = p.depth, u = 0;
+    // Pull of gravity on the layer, less the stress the fluid can hold without moving
+    var pull = p.rho * G * h * S - p.yieldPa;
+    if (pull > 0) {
+      // pull = 3 mu u / h (syrupy drag) + rho u^2 / Cz^2 (rough turbulent drag)
+      var Cz = Math.max(2.5, 2.5 * Math.log(12 * h / Math.max(p.rock, 1e-4)));
+      var A = p.rho / (Cz * Cz), B = 3 * p.mu / h;
+      u = 2 * pull / (B + Math.sqrt(B * B + 4 * A * pull));
+    }
+    var Re = p.rho * u * h / p.mu;
+    var moving = u > 1e-6;
+    var up = moving ? Math.sqrt(u * u + 2 * G * p.drop) : 0;           // speed on landing
+    var ReUp = p.rho * up * Math.min(h, p.width) / p.mu;
+    var turbulent = 1 / (1 + Math.pow(1500 / Math.max(ReUp, 1e-9), 2)); // 0 smooth, 1 fully turbulent
+    var ut = 0.3 * up * turbulent;
+    var L = Math.max(0.005, Math.min(p.width, 2 * h + p.drop));
+    var eps = ut * ut * ut / L;
+    // Slowest landing that folds air in. Runny fluids need turbulence stronger than surface tension
+    // and gravity together; sticky fluids drag a film of air down with them instead.
+    var ucTurb = 0.65 * Math.pow(4 * G * p.sigma / p.rho, 0.25) / (0.3 * Math.max(turbulent, 1e-3));
+    var ucVisc = 10 * p.sigma / p.mu;
+    var uc = Math.min(ucTurb, ucVisc);
+    var entrain = up > uc ? 1 - (uc / up) * (uc / up) : 0;
+    // Largest bubble turbulence leaves whole; sticky fluids resist being broken up
+    var hinze = eps > 0 ? Math.pow(2, -1.6) * Math.pow(eps, -0.4) * Math.pow(4.7 * p.sigma / p.rho, 0.6) : 0.01;
+    hinze = Math.min(0.01, hinze * Math.pow(1 + p.mu * ut / p.sigma, 0.6));
+    var q = moving ? u * h * p.width : 0;                               // m3/s in one stream
+    // Splashing threshold of Mundo and others for a sheet landing
+    var Lh = Math.min(h, 0.02), We = p.rho * up * up * Lh / p.sigma, K = Math.sqrt(We) * Math.pow(Math.max(p.rho * up * Lh / p.mu, 1e-9), 0.25);
+    var splash = K > 58 ? 1 - Math.pow(58 / K, 1.5) : 0;
+    var drop = up > 0 ? Math.min(0.0055, Math.max(0.0006, 14 * p.sigma / (p.rho * (0.25 + up * up)))) : 0;
+    return { speed: u, reynolds: Re, plunge: up, turb: ut, turbulent: turbulent, uc: uc, entrain: entrain, eps: eps, hinze: hinze,
+      rmin: 2e-4, rmax: Math.max(4e-4, Math.min(8 * hinze, 0.2 * p.width, 0.015)), scale: L,
+      discharge: q, airFlow: q * p.air / 100 * entrain * p.pool, burstRate: up > 0 ? 0.8 * up / L : 0,
+      splash: splash, dropSize: drop, dropFlow: q * 0.0008 * splash };
+  };
+
+  /* ---------- 1. ringing bubbles under the surface ---------- */
+  // Pitch and decay of one gas bubble of radius R in the liquid, depth z below the surface.
+  FC.bubble = function (R, p, z) {
+    var pin = P0 + 2 * p.sigma / R, w02 = (3 * GAMMA * pin - 2 * p.sigma / R) / (p.rho * R * R);
+    var w0 = Math.sqrt(w02), k2 = 2 * w0 * (z || R * 3) / C_LIQ;
+    var bRad = w02 * R / (2 * C_LIQ) * (1 - Math.sin(k2) / k2);         // mostly cancelled near the surface
+    var bTh = 1.5 * (GAMMA - 1) * Math.sqrt(D_AIR * w0 / 2) / R;
+    var bVis = 2 * p.mu / (p.rho * R * R);
+    var wd2 = w02 - bVis * bVis;
+    return { w: wd2 > 0 ? Math.sqrt(wd2) : 0, beta: bRad + bTh + bVis, f: wd2 > 0 ? Math.sqrt(wd2) / (2 * PI) : 0 };
+  };
+
+  // Size sampler: slope -3/2 below the Hinze radius, -10/3 above it (Deane and Stokes).
+  function sizeSampler(F) {
+    var a = F.rmin, b = F.rmax, h = Math.min(Math.max(F.hinze, a), b);
+    var A = 2 * (Math.pow(a, -0.5) - Math.pow(h, -0.5)), k = Math.pow(h, -1.5 + 10 / 3), q = 7 / 3;
+    var B = k * (Math.pow(h, -q) - Math.pow(b, -q)) / q;
+    return function (u) {
+      var x = u * (A + B);
+      if (x < A) return Math.pow(Math.pow(a, -0.5) - x / 2, -2);
+      return Math.pow(Math.pow(h, -q) - (x - A) * q / k, -1 / q);
+    };
+  }
+
+  // Adds one bubble. eps is its first swing in radius, as a fraction of R. Pressure is for 1 m in air.
+  function addBubble(out, sr, t0, R, z, eps, p) {
+    var b = FC.bubble(R, p, z);
+    if (!b.w || b.beta >= b.w) return;
+    var n = out.length, i = Math.floor(t0 * sr) % n, rise = Math.min(G * R * R * p.rho / (3 * p.mu), 0.25);
+    var len = Math.min(n, Math.ceil(6 / b.beta * sr)), decay = Math.exp(-b.beta / sr), BL = 32;
+    // The bubble's change of volume lifts the surface, which drives the air like a small piston.
+    var env = 2 * RHO_AIR * R * R * R * eps * b.w * b.w, ph = 0, att = 0;
+    for (var j = 0; j < len; j += BL) {
+      var d = Math.max(R, z - rise * j / sr), w = b.w / Math.sqrt(1 - R / (2 * d));
+      if (w > PI * sr * 0.9) break;
+      // A deeper bubble lifts a wider patch of surface, which radiates highs less well.
+      var g = Math.exp(-0.7 * w * d / C_AIR);
+      if (j === 0) att = Math.min(1, w * d / 400);
+      var dw = w / sr, e = Math.min(len, j + BL);
+      var cr = decay * Math.cos(dw), ci = decay * Math.sin(dw), x = env * Math.cos(ph), y = env * Math.sin(ph), nx;
+      for (var m = j; m < e; m++) {
+        nx = x * cr - y * ci; y = x * ci + y * cr; x = nx;
+        out[i] += g * y; if (++i === n) i = 0;
+      }
+      ph = (ph + dw * (e - j)) % (2 * PI); env *= Math.pow(decay, e - j);
+    }
+  }
+  function kick(R, F, p, r, extra) {   // first swing: surface tension snapping shut, plus turbulence
+    return Math.min(0.12, KICK * (2 * p.sigma / R + 0.3 * p.rho * F.turb * F.turb + (extra || 0)) / (3 * GAMMA * P0) * Math.exp(0.6 * gauss(r)));
+  }
+
+  /* ---------- 2. bubbles bursting open at the surface ----------
+     The film splits, the hole grows, and the gas inside rings like a bottle whose neck is widening. */
+  // Gas bubble sizes vary by up to a little over three times either way around the typical one.
+  function gasSpread(r) { var g; do g = gauss(r); while (Math.abs(g) > 1.8); return Math.exp(GAS_SPREAD * g); }
+  var GAS_VOL = 3.17;   // average volume of such bubbles, against the typical one
+  FC.burst = function (R, p, r, sr) {
+    var c = 331.3 * Math.sqrt(1 + p.tempC / 273.15), rg = RHO_AIR * (C_AIR / c) * (C_AIR / c);
+    var film = 3e-6 + 0.012 * R * p.mu / (p.mu + 0.05);
+    film *= Math.exp(0.4 * gauss(r));
+    var over = 4 * p.sigma / R + 0.7 * p.rho * G * R + 2 * p.yieldPa;    // pressure held in, Pa
+    var V = 2.6 * R * R * R, vin = Math.sqrt(2 * p.sigma / (p.rho * film) + over * R / (p.rho * film));
+    var rate = p.sigma / (2 * p.mu * film) + over * R / (6 * p.mu * film);
+    var hole = 0.03 * R, end = 0.85 * R, P = over, Q = 0, os = 4, dt = 1 / (sr * os), out = [], K = rg * c * c / V;
+    for (var i = 0; i < sr * 0.12; i++) {
+      var rough = 0.6 * gauss(r);                                          // turbulence in the escaping gas
+      for (var o = 0; o < os; o++) {
+        if (hole < end) hole = Math.min(end, hole + dt / (1 / (hole * rate) + 1 / vin));
+        var A = PI * hole * hole, M = rg * 1.7 * hole / A, w2 = K / M;
+        var res = rg * w2 / (2 * PI * c) + 0.5 * rg * Math.abs(Q) / (A * A) + 0.2 * Math.sqrt(w2) * M;   // sound radiated, jetting, ragged rim
+        var u = Q / A, push = P + rough * 0.5 * rg * u * u;
+        Q = (Q + dt * push / M) / (1 + dt * res / M);
+        P -= dt * K * Q;
+      }
+      out.push(RHO_AIR * (push - res * Q) / M / (2 * PI));
+      if (hole >= end && Math.abs(P) < over * 1e-3 && Math.abs(Q) * res < over * 1e-3) break;
+    }
+    // Take out the unphysical step at the end, if any is left
+    for (i = Math.max(0, out.length - 32); i < out.length; i++) out[i] *= (out.length - i) / 32;
+    return out;
+  };
+
+  /* ---------- 3. drops and sheets striking the surface ---------- */
+  function addImpact(force, sr, t0, D, u, p) {
+    var n = force.length, i = Math.floor(t0 * sr) % n, tau = D / u;
+    var F0 = p.rho * u * u * D * D * (0.03 + 0.97 * p.hard * p.hard);
+    var tr = Math.max(1.5 / sr, tau * (0.06 + 0.8 * (1 - p.hard))), td = 0.45 * tau + tr, len = Math.min(n, Math.ceil(5 * td * sr));
+    for (var j = 0; j < len; j++) {
+      var t = j / sr; force[i] += F0 * (1 - Math.exp(-t / tr)) * Math.exp(-t / td);
+      if (++i === n) i = 0;
+    }
+  }
+  var RINGS = {   // struck surface: number of modes, lowest and highest Hz, decay 1/s at 1 kHz, gain
+    metal: { n: 26, lo: 180, hi: 7500, beta: 45, tilt: 0.5, gain: 26 },
+    wood:  { n: 12, lo: 110, hi: 2200, beta: 170, tilt: 0.8, gain: 16 }
+  };
+  // Turns the force on the surface into sound at 1 m.
+  function radiateForce(force, out, sr, p, r) {
+    var n = force.length, k = sr / (2 * PI * C_AIR), prev = force[n - 1], i;
+    for (i = 0; i < n; i++) { out[i] += k * (force[i] - prev); prev = force[i]; }
+    var M = RINGS[p.ring]; if (!M) return;
+    for (var m = 0; m < M.n; m++) {
+      var f = M.lo * Math.pow(M.hi / M.lo, (m + 0.8 * r()) / M.n), b = M.beta * Math.pow(f / 1000, M.tilt) * (0.7 + 0.6 * r()) + 25 * p.pool;
+      var a = Math.exp(-b / sr), a1 = 2 * a * Math.cos(2 * PI * f / sr), a2 = -a * a;
+      var g = M.gain * k * 2 * PI * f / sr * (r() < 0.5 ? -1 : 1) * (0.4 + r()) / Math.sqrt(M.n) * 0.1, y1 = 0, y2 = 0;
+      // Run in for a short time first, so the loop joins without a click
+      for (i = n - Math.min(n, Math.ceil(6 / b * sr)); i < n; i++) { var y0 = g * force[i] + a1 * y1 + a2 * y2; y2 = y1; y1 = y0; }
+      for (i = 0; i < n; i++) { var y = g * force[i] + a1 * y1 + a2 * y2; out[i] += y - y2; y2 = y1; y1 = y; }
+    }
+  }
+
+  /* ---------- 4. the roar ---------- */
+  // Spectrum (pressure, 1 m) of the churning sheet and of bubble clouds swelling as one body.
+  function roarShape(p, F) {
+    if (!F.plunge && !(p.gas > 0)) return null;
+    // Escaping steam rushes through many small openings: a hiss, lower for bigger bubbles. Cool gas seeps out quietly.
+    var fh = Math.min(9000, 60 / (p.gasR / 1000)), steam = 0.15 + 0.85 / (1 + Math.exp((70 - p.tempC) / 5)), hiss = 0.002 * HISS * steam * Math.pow(p.gasR / 13, 1.5) * Math.sqrt(p.gas / Math.max(1, Math.round(p.sites)));
+    var fc = Math.max(5, F.plunge / F.scale), Fr = 0.002 * p.rho * F.discharge * F.plunge * F.turbulent;
+    var alpha = Math.min(0.3, 0.02 + 0.25 * F.entrain * F.entrain), cm = Math.sqrt(GAMMA * P0 / (p.rho * alpha * (1 - alpha)));
+    var size = Math.max(0.05, Math.min(1.5, 0.15 * F.plunge * F.plunge / G * 2 + 0.5 * F.scale)), f0 = cm / (4 * size);
+    var cloud = 0.0015 * F.entrain * p.pool * p.rho * F.turb * F.turb * size * size / C_AIR * f0;
+    return { fc: fc, f0: f0, n: Math.max(1, Math.round(p.sites)), at: function (f) {
+      var s = f / fc, a = Fr / Math.sqrt(fc) / Math.pow(1 + s * s, 0.9) * f / C_AIR;
+      var x = f / f0, c = cloud / Math.sqrt(f0) / Math.sqrt(Math.pow(1 - x * x, 2) + x * x / 4) * x * x / (1 + x * x);
+      var y = f / fh, g = hiss / Math.sqrt(fh) * y / (1 + y * y);
+      return Math.sqrt(a * a + c * c + g * g);
+    } };
+  }
+
+  /* ---------- the place ---------- */
+  function placeResponse(p, sr, n, r) {
+    var P = FC.PLACES[p.place] || FC.PLACES.open, len = Math.min(n, Math.ceil(P.rt[0] * 1.1 * sr)), chans = [];
+    // The direct sound fades with distance; the reflected field hardly does.
+    var wet = p.wet * Math.pow(10, P.wetDb / 20) / 2;
+    if (!(wet > 0)) return null;
+    for (var c = 0; c < 2; c++) {
+      var h = new Float64Array(n), k1 = 1 - Math.exp(-2 * PI * 400 / sr), k2 = 1 - Math.exp(-2 * PI * 3000 / sr), l1 = 0, l2 = 0, e = 0, i;
+      var d = P.rt.map(function (t) { return 6.91 / (t * sr); }), i0 = Math.round(P.first * sr);
+      for (i = i0; i < len; i++) {
+        var x = gauss(r); l1 += k1 * (x - l1); l2 += k2 * (x - l2); var t = i - i0;
+        var v = 2.2 * l1 * Math.exp(-d[0] * t) + (l2 - l1) * Math.exp(-d[1] * t) + 0.6 * (x - l2) * Math.exp(-d[2] * t);
+        h[i] = v * (1 - Math.exp(-t / (0.004 * sr)));
+        e += h[i] * h[i];
+      }
+      var g = wet / Math.sqrt(e);
+      for (i = 0; i < len; i++) h[i] *= g;
+      for (i = 0; i < P.early; i++) {
+        var at = Math.round((P.first * (1 + i * 0.9 * (0.6 + 0.8 * r()))) * sr);
+        for (var q = 0; q < 6; q++) h[(at + Math.floor(r() * 20)) % n] += (r() - 0.5) * wet * 0.9 / Math.sqrt(P.early);
+      }
+      chans.push(h);
+    }
+    return chans;
+  }
+
+  /* ---------- everything together: a seamless stereo loop ---------- */
+  FC.loopLength = function (sr, seconds) { var n = 1 << 17; while (n * 1.4 < seconds * sr) n <<= 1; return n; };
+
+  FC.render = function (params, sr) {
+    var p = Object.assign({}, FC.DEFAULTS, params), r = rng(p.seed), F = FC.flow(p), n = FC.loopLength(sr, p.loop), T = n / sr;
+    var L = new Float64Array(n), R = new Float64Array(n), sites = Math.max(1, Math.round(p.sites)), i, s;
+    var info = { flow: F, seconds: T, bubbles: 0, drops: 0, bursts: 0 };
+
+    var size = sizeSampler(F), meanVol = 0;
+    for (i = 0; i < 4000; i++) meanVol += 4 / 3 * PI * Math.pow(size((i + 0.5) / 4000), 3) / 4000;
+    // Dense flows: draw a random share of the events, each louder, for the same average power.
+    var on = function (k) { return p.hear === 'all' || p.hear === k; };   // solo one source, for listening
+    var wantB = on('bubbles') ? sites * F.airFlow / meanVol : 0, keepB = Math.min(1, MAX_BUBBLES / Math.max(wantB, 1e-9)), upB = 1 / Math.sqrt(keepB);
+    var dv = PI / 6 * Math.pow(F.dropSize, 3) * 1.6, wantD = dv > 0 && on('drops') ? sites * F.dropFlow * (1.15 - p.pool) / dv : 0;
+    var keepD = Math.min(1, MAX_DROPS / Math.max(wantD, 1e-9)), upD = 1 / Math.sqrt(keepD);
+    var Rg = p.gasR / 1000, gv = 4 / 3 * PI * Rg * Rg * Rg * GAS_VOL, wantG = on('bursts') ? p.gas / 1e3 / gv : 0;
+    var keepG = Math.min(1, MAX_BURSTS / Math.max(wantG, 1e-9)), upG = 1 / Math.sqrt(keepG);
+    info.bubbles = wantB; info.drops = wantD; info.bursts = wantG; info.keepBubbles = keepB;
+
+    for (s = 0; s < sites; s++) {
+      var mono = new Float64Array(n), force = null, t;
+      var x = sites > 1 ? (s / (sites - 1) - 0.5) * Math.min(3, 0.6 + sites * Math.max(0.15, p.width)) : 0, y = p.distance + (sites > 1 ? 0.4 * (r() - 0.5) * p.distance : 0);
+      var dist = Math.hypot(x, y), strength = Math.exp(0.4 * gauss(r) - 0.08);
+      if (wantB > 0) {
+        for (t = expo(r) / F.burstRate; t < T; t += expo(r) / F.burstRate) {
+          var vol = keepB * F.airFlow / F.burstRate * strength * Math.exp(0.6 * gauss(r) - 0.18), spread = 0.6 * F.scale / F.plunge;
+          for (var guard = 0; vol > 0 && guard < 60000; guard++) {
+            var a = size(r()), v = 4 / 3 * PI * a * a * a;
+            if (v > vol && r() > vol / v) break;
+            vol -= v;
+            addBubble(mono, sr, (t + expo(r) * spread) % T, a, a * (1.05 + 5 * r() * r()), upB * kick(a, F, p, r), p);
+          }
+        }
+      }
+      if (wantD > 0) {
+        force = new Float64Array(n);
+        var rateD = keepD * wantD / sites;
+        for (t = expo(r) / rateD; t < T; t += expo(r) / rateD) {
+          var D = F.dropSize * Math.exp(0.35 * gauss(r)), ud = F.plunge * (0.35 + 0.65 * r());
+          addImpact(force, sr, t, D, ud, p);
+        }
+        for (i = 0; i < n; i++) force[i] *= upD;
+        radiateForce(force, mono, sr, p, r);
+      }
+      if (wantG > 0) {
+        var rateG = keepG * wantG / sites;
+        for (t = expo(r) / rateG; t < T; t += expo(r) / rateG) {
+          var rg = Rg * gasSpread(r), swell = 0.03 + 0.15 * r() + Math.min(0.5, p.mu * 0.01);
+          addBubble(mono, sr, t, rg, rg * (2 + 3 * r()), upG * kick(rg, F, p, r, 0.3 * p.rho * G * rg * 0.01 / (0.01 + rg)), p);
+          var b = FC.burst(rg, p, r, sr), at = Math.floor((t + swell) * sr) % n, lv = upG * Math.exp(0.4 * gauss(r));
+          for (i = 0; i < b.length; i++) mono[(at + i) % n] += lv * b[i];
+        }
+      }
+      var th = Math.atan2(x, y), pan = (th / PI * 1.2 + 0.5) * PI / 2, gl = Math.cos(pan) / dist, gr = Math.sin(pan) / dist;
+      var lag = Math.round(0.00065 * Math.sin(th) * sr), dl = Math.max(0, lag), dr = Math.max(0, -lag);
+      for (i = 0; i < n; i++) { L[(i + dl) % n] += gl * mono[i]; R[(i + dr) % n] += gr * mono[i]; }
+    }
+
+    // Roar and place are applied to the whole loop at once, as spectra, so the loop has no seam.
+    var roar = on('roar') ? roarShape(p, F) : null, ir = placeResponse(p, sr, n, r), HL = null, HR = null, k, m;
+    if (ir) { HL = ir[0]; HR = ir[1]; fft(HL, HR, false); }
+    fft(L, R, false);
+    var amp = roar ? Math.sqrt(roar.n) / p.distance * Math.sqrt(n * sr / 2) : 0, lost = 3e-10 * p.distance;
+    for (k = 0; k <= n / 2; k++) {
+      m = (n - k) & (n - 1);
+      var lr = (L[k] + L[m]) / 2, li = (R[k] - R[m]) / 2, rr = (R[k] + R[m]) / 2, ri = (L[m] - L[k]) / 2, f = k * sr / n;
+      if (k === 0 || k === n / 2) { L[k] = R[k] = 0; continue; }
+      if (roar) {
+        var A = amp * roar.at(f), c1 = gauss(r), c2 = gauss(r), c3 = gauss(r), c4 = gauss(r), c5 = gauss(r), c6 = gauss(r);
+        lr += A * (0.7 * c1 + 0.7 * c3); li += A * (0.7 * c2 + 0.7 * c4); rr += A * (0.7 * c1 + 0.7 * c5); ri += A * (0.7 * c2 + 0.7 * c6);
+      }
+      if (ir) {   // direct sound plus reflections; reflected level does not fall with distance
+        var hlr = (HL[k] + HL[m]) / 2, hli = (HR[k] - HR[m]) / 2, hrr = (HR[k] + HR[m]) / 2, hri = (HL[m] - HL[k]) / 2;
+        var a1 = 1 + p.distance * hlr, b1 = p.distance * hli, a2 = 1 + p.distance * hrr, b2 = p.distance * hri, q1;
+        q1 = lr * a1 - li * b1; li = lr * b1 + li * a1; lr = q1; q1 = rr * a2 - ri * b2; ri = rr * b2 + ri * a2; rr = q1;
+      }
+      var cut = Math.exp(-lost * f * f) * (f < 25 ? f / 25 : 1);
+      lr *= cut; li *= cut; rr *= cut; ri *= cut;
+      L[k] = lr - ri; R[k] = li + rr; L[m] = lr + ri; R[m] = rr - li;
+    }
+    fft(L, R, true);
+    var pk = 0, e = 0;
+    for (i = 0; i < n; i++) { pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i])); e += (L[i] * L[i] + R[i] * R[i]) / 2; }
+    info.peakPa = pk; info.rmsPa = Math.sqrt(e / n);
+    info.spl = 20 * Math.log10(info.rmsPa / 2e-5 + 1e-9); info.peakSPL = 20 * Math.log10(pk / 2e-5 + 1e-9);
+    info.roarHz = roar ? roar.f0 : 0;
+    return { left: Float32Array.from(L), right: Float32Array.from(R), length: n, sampleRate: sr, info: info };
+  };
+
+  /* ---------- measurements: the same ruler for the model and for recordings ---------- */
+  var BANDS = FC.BANDS = [50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000, 6300, 8000, 10000, 12500];
+  var NB = BANDS.length;
+  // Third-octave powers of successive frames, plus how far the strongest line stands above the rest, dB.
+  function frames(x, sr, N, hop, tone) {
+    var win = new Float64Array(N), map = new Int8Array(N / 2), i, o, out = [], re = new Float64Array(N), im = new Float64Array(N);
+    for (i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * PI * i / N);
+    for (i = 0; i < N / 2; i++) { var q = i ? Math.round(3 * Math.log2(i * sr / N / 1000)) + 13 : -1; map[i] = q >= 0 && q < NB ? q : -1; }
+    var a = Math.ceil(300 * N / sr), b = Math.floor(6000 * N / sr);
+    for (o = 0; o + N <= x.length; o += 2 * hop) {
+      var two = o + hop + N <= x.length;
+      for (i = 0; i < N; i++) { re[i] = x[o + i] * win[i]; im[i] = two ? x[o + hop + i] * win[i] : 0; }
+      fft(re, im, false);
+      for (var c = 0; c < (two ? 2 : 1); c++) {
+        var e = new Float64Array(NB), top = 0, sum = 0;
+        for (i = 1; i < N / 2; i++) {
+          var j = N - i, u = c ? re[i] - re[j] : re[i] + re[j], v = c ? im[i] + im[j] : im[i] - im[j], w = (u * u + v * v) / 4;
+          if (map[i] >= 0) e[map[i]] += w;
+          if (i >= a && i < b) { sum += w; if (w > top) top = w; }
+        }
+        out.push(e); if (tone && sum > 0) tone.push(10 * Math.log10(top * (b - a) / sum));
+      }
+    }
+    return out;
+  }
+  function pct(a, q) { if (!a.length) return 0; var s = Float64Array.from(a).sort(); return s[Math.min(s.length - 1, Math.floor(q * s.length))]; }
+  function mean(a) { var s = 0; for (var i = 0; i < a.length; i++) s += a[i]; return a.length ? s / a.length : 0; }
+
+  FC.mix = function (l, r) { var m = new Float32Array(l.length); for (var i = 0; i < m.length; i++) m[i] = (l[i] + r[i]) / 2; return m; };
+  FC.analyze = function (x, sr) {
+    var b, i, j, sum = new Float64Array(NB), tot = 0, bands = [], cen = 0;
+    frames(x, sr, 4096, 2048).forEach(function (e) { for (b = 0; b < NB; b++) sum[b] += e[b]; });
+    for (b = 0; b < NB; b++) tot += sum[b];
+    if (!(tot > 0)) return null;
+    for (b = 0; b < NB; b++) { bands.push(10 * Math.log10(sum[b] / tot + 1e-7)); cen += Math.log(BANDS[b]) * sum[b] / tot; }
+    // Chirps: a peak in one band, 6 dB above its level 12 ms before and within 25 dB of the loudest band.
+    var hop = Math.round(sr * 0.004), tone = [], sh = frames(x, sr, 1024, hop, tone), avg = new Float64Array(NB), top = 0;
+    sh.forEach(function (e) { for (b = 6; b < NB; b++) avg[b] += e[b] / sh.length; });
+    for (b = 9; b < NB; b++) top = Math.max(top, avg[b]);
+    var pitches = [], lev = sh.map(function (e) { var s = 0; for (var q = 8; q < NB; q++) s += e[q]; return s; });
+    for (b = 9; b < NB; b++) for (i = 3, j = -9; i < sh.length - 1; i++) {
+      var v = sh[i][b];
+      if (v > top * 0.00316 && v >= sh[i - 1][b] && v > sh[i + 1][b] && v > 4 * sh[i - 3][b] && i - j > 5 &&
+          v >= sh[i][b - 1] && (b === NB - 1 || v >= sh[i][b + 1])) { pitches.push(BANDS[b]); j = i; }
+    }
+    // Flutter: spread of the 48 ms level. Peaks: how far the loudest hundredth of moments stands above the average.
+    var slow = []; for (i = 0; i + 12 <= lev.length; i += 12) { var s = 0; for (j = 0; j < 12; j++) s += lev[i + j]; slow.push(10 * Math.log10(s + 1e-20)); }
+    var lim = Math.max.apply(null, slow) - 40; slow = slow.map(function (v) { return Math.max(v, lim); });
+    var mu = mean(slow), sd = Math.sqrt(mean(slow.map(function (v) { return (v - mu) * (v - mu); })));
+    var avgLev = 10 * Math.log10(mean(lev) + 1e-20);
+    return { bands: bands, centroid: Math.exp(cen), chirps: pitches.length / (x.length / sr), p10: pct(pitches, 0.1), p50: pct(pitches, 0.5), p90: pct(pitches, 0.9),
+      fluct: sd, peaks: 10 * Math.log10(pct(lev, 0.99) + 1e-20) - avgLev, floor: 10 * Math.log10(pct(lev, 0.1) + 1e-20) - avgLev, tone: mean(tone) };
+  };
+  FC.bandError = function (a, b) {
+    // Bands below 200 Hz count for less: in field recordings they are mostly wind, traffic and handling.
+    var W = 0, m = 0, s = 0, d = a.bands.map(function (v, i) { return Math.max(v, -40) - Math.max(b.bands[i], -40); });
+    d.forEach(function (v, i) { var w = i < 6 ? 0.3 : 1; W += w; m += w * v; }); m /= W;
+    d.forEach(function (v, i) { s += (i < 6 ? 0.3 : 1) * (v - m) * (v - m); });
+    return Math.sqrt(s / W);
+  };
+  FC.cost = function (a, b) {
+    return FC.bandError(a, b) + Math.abs(Math.log2((a.chirps + 2) / (b.chirps + 2))) + 0.5 * Math.abs(a.fluct - b.fluct) + 0.3 * Math.abs(a.peaks - b.peaks) + Math.abs(a.tone - b.tone);
+  };
+
+  // Step-by-step tuning to a recording. Call step() until it returns true. The fluid itself is not changed.
+  FC.fitter = function (target, start) {
+    var LIM = { depth: [0.002, 1], slope: [0.1, 100], rock: [0.005, 1], width: [0.005, 1], drop: [0.001, 5], air: [0.001, 10], sites: [1, 24], pool: [0.05, 1] };
+    if (!(start.slope > 0)) LIM = { sites: LIM.sites };                 // nothing is flowing, so only the gas matters
+    if (start.gas > 0) { LIM.gas = [0.001, 500]; LIM.gasR = [1, 200]; }
+    var keys = Object.keys(LIM), size = 1.8, k = 0, dir = 1, improved = false;
+    function score(p) { var o = FC.render(Object.assign({}, p, { loop: 4 }), 44100), a = FC.analyze(FC.mix(o.left, o.right), 44100); return a ? FC.cost(a, target) : 1e9; }
+    var st = { best: Object.assign({}, start), cost: score(start), tries: 1 };
+    st.step = function () {
+      var key = keys[k], p = Object.assign({}, st.best), v = Math.max(p[key], LIM[key][0]) * Math.pow(size, dir), good = false;
+      if (key === 'sites') { v = Math.round(v); if (v === p.sites) v += dir; }
+      p[key] = Math.min(LIM[key][1], Math.max(LIM[key][0], v));
+      if (p[key] !== st.best[key]) { var c = score(p); st.tries++; if (c < st.cost - 0.02) { st.cost = c; st.best = p; good = improved = true; } }
+      if (!good) { if (dir === 1) dir = -1; else { dir = 1; k++; } }
+      if (k === keys.length) { k = 0; if (!improved) size = Math.sqrt(size); improved = false; }
+      return size < 1.1 || st.tries >= 150;
+    };
+    return st;
+  };
+
+  root.FluidCore = FC;
+  if (typeof module !== 'undefined' && module) module.exports = FC;
+})(typeof self !== 'undefined' ? self : globalThis);
+</script>
+<script>
+(function(){
+'use strict';
+var FC = window.FluidCore;
+var $ = function(id){ return document.getElementById(id); };
+function el(tag, text, cls){ var e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
+function opts(o){ return Object.keys(o).map(function(k){ return [k, o[k].label]; }); }
+
+/* ---------------- control definitions ---------------- */
+var FLUID_KEYS = ['rho','mu','sigma','yieldPa','tempC'], SURFACE_KEYS = ['rock','drop','hard','pool','ring'];
+var GROUPS = [
+  { legend:'Fluid', items:[
+    { id:'fluid', type:'select', label:'Fluid', options:opts(FC.FLUIDS).concat([['custom','Custom']]),
+      hint:'Fills in the five properties below. Change any of them to make a fluid of your own.' },
+    { id:'mu', type:'number', label:'Viscosity (pascal seconds)', min:0.0001, max:10000, step:'any',
+      hint:'Stickiness. Water 0.001, oil 0.065, honey 10, lava 100 or more. 0.0001 to 10000.' },
+    { id:'rho', type:'number', label:'Density (kg per cubic metre)', min:100, max:20000, step:'any',
+      hint:'Water 998. Denser fluids hit harder and their bubbles ring lower. 100 to 20000.' },
+    { id:'sigma', type:'number', label:'Surface tension (newtons per metre)', min:0.005, max:1, step:'any',
+      hint:'Water 0.073, soapy water about 0.025. Lower gives smaller bubbles and finer drops. 0.005 to 1.' },
+    { id:'yieldPa', type:'number', label:'Yield stress (pascals)', min:0, max:1000, step:'any',
+      hint:'The push needed before it moves at all. 0 for true liquids, about 15 for thick mud. 0 to 1000.' },
+    { id:'tempC', type:'number', label:'Fluid temperature (°C)', min:-50, max:1500, step:'any',
+      hint:'Heats the gas inside bursting bubbles, which raises their pitch. −50 to 1500.' }
+  ]},
+  { legend:'Surface', items:[
+    { id:'surface', type:'select', label:'Surface', options:opts(FC.SURFACES).concat([['custom','Custom']]),
+      hint:'Fills in the five properties below. Change any of them to make a surface of your own.' },
+    { id:'rock', type:'number', label:'Size of the bumps or rocks (metres)', min:0.002, max:3, step:'any',
+      hint:'How rough the ground is. Bigger rocks drag on the fluid and slow it down. They matter most when the fluid is shallow. 0.002 to 3.' },
+    { id:'drop', type:'number', label:'Fall at each bump (metres)', min:0, max:30, step:'any',
+      hint:'Height the fluid drops. The strongest control of how lively it sounds. 0 to 30.' },
+    { id:'hard', type:'number', label:'Hardness (0 to 1)', min:0, max:1, step:'any',
+      hint:'1 is bare rock or metal, 0.1 is sand. Only affects drops that hit the surface itself.' },
+    { id:'pool', type:'number', label:'Share landing in pooled fluid (0 to 1)', min:0, max:1, step:'any',
+      hint:'1 falls into its own pool and makes bubbles. 0 hits bare surface and makes splashes.' },
+    { id:'ring', type:'select', label:'Surface rings like', options:[['none','Nothing, solid ground'],['metal','Sheet metal'],['wood','Wooden boards']],
+      hint:'What you hear when drops strike it.' }
+  ]},
+  { legend:'Flow', items:[
+    { id:'depth', type:'number', label:'Depth of the fluid (metres)', min:0.0005, max:10, step:'any',
+      hint:'Deeper flows faster. 0.0005 to 10.' },
+    { id:'slope', type:'number', label:'Slope (percent)', min:0, max:300, step:'any',
+      hint:'Metres down per 100 metres along. 0 is still, 100 is 45 degrees. 0 to 300.' },
+    { id:'width', type:'number', label:'Width of each stream (metres)', min:0.002, max:3, step:'any',
+      hint:'How wide the fluid is at each spill point. Wider carries more fluid, so it is louder, and allows bigger bubbles. 0.002 to 3.' },
+    { id:'sites', type:'number', label:'Number of spill points or gas vents', min:1, max:24, step:1,
+      hint:'Spread from left to right. Few sounds like a trickle, many like a river. 1 to 24.' },
+    { id:'air', type:'number', label:'Trapped air (percent of the flow)', min:0, max:20, step:'any',
+      hint:'Air folded in where the fluid lands, if it lands fast enough. More gives more bubbles. 0 to 20.' }
+  ]},
+  { legend:'Gas from below', items:[
+    { id:'gas', type:'number', label:'Gas released (litres per second)', min:0, max:500, step:'any',
+      hint:'Steam or gas rising through the fluid, as in boiling, mud pots and lava. Total for all vents. 0 to 500.' },
+    { id:'gasR', type:'number', label:'Typical gas bubble radius (millimetres)', min:1, max:300, step:'any',
+      hint:'Sizes vary widely around this. Bigger bubbles make deeper, louder plops. 1 to 300.' }
+  ]},
+  { legend:'Surroundings', items:[
+    { id:'place', type:'select', label:'Place', options:opts(FC.PLACES), hint:'What reflects the sound back to you.' },
+    { id:'wet', type:'number', label:'Reflected sound (0 to 3)', min:0, max:3, step:'any', hint:'1 is typical for the place. 0 leaves only the direct sound.' },
+    { id:'distance', type:'number', label:'Your distance (metres)', min:0.2, max:300, step:'any',
+      hint:'Further away is quieter, narrower and more reverberant, and far away it loses its highs. 0.2 to 300.' }
+  ]},
+  { legend:'Output', items:[
+    { id:'hear', type:'select', label:'Listen to', options:[['all','Everything'],['bubbles','Ringing bubbles only'],['drops','Drops and splashes only'],['bursts','Bursting gas bubbles only'],['roar','Roar only']],
+      hint:'Hear one source alone to learn what it contributes.' },
+    { id:'loop', type:'select', label:'Length of the loop', options:[['5','Short, about 6 seconds'],['20','Medium, about 24 seconds'],['45','Long, about 48 seconds']],
+      hint:'Longer loops take longer to generate but repeat less often.' },
+    { id:'seed', type:'number', label:'Random seed', min:1, max:999999999, step:1, hint:'The same seed gives the same sound every time.' },
+    { id:'levelMode', type:'select', label:'Level mode', options:[['auto','Automatic, peak at −6 dBFS'],['phys','Physical, 0 dBFS is 100 dB SPL']],
+      hint:'Automatic makes everything audible. Physical keeps real relative loudness, so a brook is much quieter than a waterfall.' },
+    { id:'gainDb', type:'number', label:'Output gain (dB)', min:-40, max:60, step:'any', hint:'Applied after the level mode. −40 to 60.' }
+  ]}
+];
+var EXTRA = { levelMode:'auto', gainDb:0, hear:'all', loop:'20', wet:1 };
+var ITEMS = {}; GROUPS.forEach(function(g){ g.items.forEach(function(it){ ITEMS[it.id] = it; }); });
+
+/* ---------------- build the form ---------------- */
+var form = $('params');
+GROUPS.forEach(function(g){
+  var fs = el('fieldset'), grid = el('div', undefined, 'grid'); fs.appendChild(el('legend', g.legend));
+  g.items.forEach(function(it){
+    var wrap = el('div', undefined, 'ctl'), lab = el('label', it.label), c, hint = el('p', it.hint, 'hint');
+    lab.htmlFor = it.id;
+    if (it.type === 'select') { c = el('select'); it.options.forEach(function(o){ var op = el('option', o[1]); op.value = o[0]; c.appendChild(op); }); }
+    else { c = el('input'); c.type = 'number'; c.min = it.min; c.max = it.max; c.step = it.step; }
+    c.id = it.id; hint.id = it.id + '-hint'; c.setAttribute('aria-describedby', hint.id);
+    wrap.append(lab, c, hint); grid.appendChild(wrap);
+  });
+  fs.appendChild(grid); form.appendChild(fs);
+});
+var seedRow = el('div', undefined, 'row'), seedBtn = el('button', 'New random seed'); seedBtn.type = 'button'; seedBtn.id = 'newseed';
+seedBtn.addEventListener('click', function(){ $('seed').value = 1 + Math.floor(Math.random() * 999999998); say('New seed: ' + $('seed').value + '.'); changed(); });
+seedRow.appendChild(seedBtn); form.appendChild(seedRow);
+
+// Arrows change a number by 1 percent, Control with arrows by 1. least: the smallest step, so that a value can leave zero.
+// fixed: scales where a percentage of the value makes no sense, so arrows always move by the same amount.
+var LEAST = { yieldPa:0.1, tempC:0.1, drop:0.001, slope:0.01, air:0.01, gas:0.001 }, FIXED = { hard:0.01, pool:0.01, wet:0.01, gainDb:0.1, sites:1, seed:1 };
+function stepped(id, v, dir, whole){
+  var it = ITEMS[id], n;
+  if (whole || FIXED[id]) n = +(v + dir * (whole ? 1 : FIXED[id])).toFixed(6);
+  else {
+    n = +(dir * v > 0 ? v * 1.01 : v / 1.01).toPrecision(4);      // up then down returns to the same value
+    if (Math.abs(n - v) < (LEAST[id] || 0)) n = +(v + dir * LEAST[id]).toFixed(6);
+  }
+  return Math.min(it.max, Math.max(it.min, n));
+}
+form.addEventListener('keydown', function(ev){
+  var c = ev.target, dir = ev.key === 'ArrowUp' ? 1 : ev.key === 'ArrowDown' ? -1 : 0;
+  if (!dir || c.type !== 'number' || ev.altKey || ev.shiftKey || ev.metaKey) return;
+  ev.preventDefault();
+  var v = parseFloat(c.value); if (!isFinite(v)) v = FC.DEFAULTS[c.id] !== undefined ? FC.DEFAULTS[c.id] : EXTRA[c.id];
+  var n = stepped(c.id, v, dir, ev.ctrlKey);
+  if (n === parseFloat(c.value)) return;                           // already at the limit
+  c.value = n;
+  c.dispatchEvent(new Event('input', { bubbles: true })); c.dispatchEvent(new Event('change', { bubbles: true }));
+});
+
+function link(select, table, keys, what){
+  $(select).addEventListener('change', function(){
+    var t = table[this.value]; if (!t) return;
+    keys.forEach(function(k){ $(k).value = t[k]; });
+    say(what + ' properties filled in.');
+  });
+  keys.forEach(function(k){ $(k).addEventListener('change', function(){ $(select).value = 'custom'; }); });
+}
+link('fluid', FC.FLUIDS, FLUID_KEYS, 'Fluid'); link('surface', FC.SURFACES, SURFACE_KEYS, 'Surface');
+
+/* ---------------- parameter plumbing ---------------- */
+function setParams(p){ Object.keys(p).forEach(function(k){ if (ITEMS[k]) $(k).value = typeof p[k] === 'number' ? +p[k].toPrecision(ITEMS[k].step === 1 ? 9 : 4) : p[k]; }); }
+function getParams(){
+  var p = {};
+  Object.keys(ITEMS).forEach(function(k){
+    var it = ITEMS[k], c = $(k);
+    if (it.type === 'select') { p[k] = c.value; return; }
+    var v = parseFloat(c.value);
+    if (!isFinite(v)) v = FC.DEFAULTS[k] !== undefined ? FC.DEFAULTS[k] : EXTRA[k];
+    v = Math.min(it.max, Math.max(it.min, v)); if (it.step === 1) v = Math.round(v);
+    if (parseFloat(c.value) !== v) c.value = v;
+    p[k] = v;
+  });
+  p.loop = Number(p.loop);
+  return p;
+}
+FC.PRESETS.forEach(function(s){
+  var b = el('button', s.name); b.type = 'button';
+  b.addEventListener('click', function(){
+    if (fitting) { say('Still tuning. Press Alt+S to stop it first.'); return; }
+    // Loop length, level mode and gain are the listener's own choices, so a scene leaves them alone.
+    var p = Object.assign({}, s.p, { hear:'all', seed: 1 + Math.floor(Math.random() * 999999998) }); delete p.loop;
+    setParams(p); say('Scene loaded: ' + s.name + '.' + (live ? '' : ' Press Alt+G to play.')); changed();
+  });
+  $('presets').appendChild(b);
+});
+
+/* ---------------- audio ---------------- */
+// live: play mode. It starts with Alt+G, Play again or tuning, and lasts until Stop or Play recording, even through silent settings.
+// Parameter changes make sound only in play mode.
+var ctx = null, live = false, fitting = false, current = null, lastBuf = null, last = null, model = null, ref = null, refBuf = null;
+function say(m){ $('status').textContent = m; }
+function fmt(x, d){ return x.toFixed(d); }
+function sig(x){ return x === 0 ? '0' : x >= 1000 ? Math.round(x).toLocaleString('en') : String(+x.toPrecision(2)); }
+// Buttons are never disabled: that would throw away keyboard focus.
+function enable(id, on){ $(id).setAttribute('aria-disabled', on ? 'false' : 'true'); }
+function audio(){ if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); return ctx; }
+function stopAudio(){
+  if (current){ var c = current; current = null; c.g.gain.setTargetAtTime(0, ctx.currentTime, 0.02); try { c.src.stop(ctx.currentTime + 0.15); } catch (e) {} }
+  enable('stop', fitting || live);
+}
+function play(buf, loop, gain){
+  audio(); stopAudio();
+  var src = ctx.createBufferSource(), g = ctx.createGain(), me = { src: src, g: g };
+  src.buffer = buf; src.loop = loop; g.gain.setValueAtTime(0, ctx.currentTime); g.gain.linearRampToValueAtTime(gain, ctx.currentTime + 0.05);
+  src.connect(g).connect(ctx.destination);
+  src.onended = function(){ if (current === me) { current = null; enable('stop', fitting || live); } };
+  src.start(); current = me; enable('stop', true);
+}
+
+/* Sound is worked out in a background worker, so the page and the present sound carry on meanwhile.
+   A newer request replaces one still in progress. */
+var worker = null, workerUrl = null, canWork = typeof Worker === 'function', job = null, timer = 0, lastKey = '';
+function cancelJob(){
+  clearTimeout(timer); timer = 0;
+  if (job) { job = null; lastKey = ''; if (worker) { worker.terminate(); worker = null; } }
+}
+function compute(p, rate, done, fail){
+  var me = job = {};
+  function here(){
+    setTimeout(function(){
+      if (job !== me) return;
+      var r, a; try { r = FC.render(p, rate); a = r.info.rmsPa > 1e-10 ? FC.analyze(FC.mix(r.left, r.right), rate) : null; }
+      catch (err) { job = null; fail(err.message); return; }
+      job = null; done(r, a);
+    }, 60);
+  }
+  if (!canWork) { here(); return; }
+  try {
+    if (!worker) {
+      if (!workerUrl) workerUrl = URL.createObjectURL(new Blob([$('core').textContent,
+        '\nonmessage = function(e){ var F = self.FluidCore, m; try { var r = F.render(e.data.p, e.data.rate);' +
+        ' m = { r: r, a: r.info.rmsPa > 1e-10 ? F.analyze(F.mix(r.left, r.right), e.data.rate) : null }; }' +
+        ' catch (err) { postMessage({ error: err.message }); return; } postMessage(m, [m.r.left.buffer, m.r.right.buffer]); };'], { type: 'text/javascript' }));
+      worker = new Worker(workerUrl);
+    }
+  } catch (e) { canWork = false; worker = null; here(); return; }
+  worker.onmessage = function(e){ if (job !== me) return; job = null; if (e.data.error) fail(e.data.error); else done(e.data.r, e.data.a); };
+  worker.onerror = function(e){ e.preventDefault(); if (job !== me) return; canWork = false; worker = null; here(); };   // workers not allowed: do it here
+  worker.postMessage({ p: p, rate: rate });
+}
+
+function finish(p, r, a, rate, ms){
+  var info = r.info, n = r.length, i, c;
+  var gain = p.levelMode === 'auto' ? 0.5 / Math.max(info.peakPa, 1e-9) : 0.5;      // 0 dBFS is 2 Pa, 100 dB SPL
+  gain *= Math.pow(10, p.gainDb / 20);
+  var peak = info.peakPa * gain, out = [r.left, r.right];
+  for (c = 0; c < 2; c++) for (i = 0; i < n; i++) {
+    var v = out[c][i] * gain, m = Math.abs(v);
+    if (m > 0.8) v = (v < 0 ? -1 : 1) * (0.8 + 0.2 * Math.tanh((m - 0.8) / 0.2));       // smooth knee up to full scale
+    out[c][i] = v;
+  }
+  model = a;
+  last = { info: info, rate: rate, left: out[0], right: out[1], boost: 20 * Math.log10(gain * 2), limited: peak > 1, dbfs: 20 * Math.log10(Math.max(peak, 1e-9)), ms: ms, p: p };
+  showReadout(); showTables();
+}
+function why(p, F){
+  if (p.gas > 0) return '';
+  if (F.speed === 0) return p.slope > 0 ? 'The fluid is too stiff to move at this depth and slope. ' : 'The fluid is not moving, and no gas is rising. ';
+  if (!F.entrain && !F.splash) return 'It flows too gently to trap air or splash. ';
+  if (!F.splash) return 'It is too slow and sticky to splash or to make more than a few faint bubbles. ';
+  return '';
+}
+// how: 'full' gives a full report; 'brief' says little, so that speech does not cover the sound.
+function generate(p, how, lead){
+  cancelJob(); audio(); live = true; enable('stop', true); lastKey = JSON.stringify(p);
+  var rate = ctx.sampleRate, t0 = performance.now(), full = how === 'full';
+  if (full) say('Generating.');
+  compute(p, rate, function(r, a){
+    finish(p, r, a, rate, Math.round(performance.now() - t0));
+    var i = last.info, F = i.flow, m = lead ? lead.replace('@', model && ref ? fmt(FC.bandError(model, ref), 1) : 'unknown') : (full ? 'Generated in ' + last.ms + ' milliseconds. ' : '');
+    if (!model) { stopAudio(); lastBuf = null; enable('replay', false); enable('dl', false);
+      say(m + 'Silent. ' + (p.hear !== 'all' ? 'This source makes no sound here. ' : why(p, F)) + 'Changes will play once there is something to hear.'); return; }
+    lastBuf = ctx.createBuffer(2, last.left.length, last.rate); lastBuf.copyToChannel(last.left, 0); lastBuf.copyToChannel(last.right, 1);
+    enable('replay', true); enable('dl', true);
+    m += full ? 'Playing a loop of ' + fmt(i.seconds, 0) + ' seconds. ' : 'Playing. ';
+    if (full && F.speed > 0) m += 'Flowing at ' + sig(F.speed) + ' metres per second. ';
+    if (i.spl < 10) m += (full ? why(p, F) : '') + 'In real life you would hear nothing' + (last.boost > 0 ? '; this is amplified by ' + fmt(last.boost, 0) + ' decibels. ' : '. ');
+    else m += 'About ' + fmt(i.spl, 0) + ' decibels SPL' + (full ? ' where you stand. ' : '. ');
+    if (last.dbfs < -45) m += 'This is very quiet; raise the output gain or use automatic level. ';
+    if (last.limited) m += 'The signal was soft limited; lower the output gain. ';
+    say(m.trim()); play(lastBuf, true, 1);
+  }, function(msg){ lastKey = ''; say('Generation failed: ' + msg + '. Try different parameters.'); });
+}
+function playNow(){ if (fitting) say('Still tuning. Press Alt+S to stop it first.'); else generate(getParams(), 'full'); }
+// A parameter changed. Outside play mode this only brings values into range. Values are read at once, so a number being typed next is never read half finished.
+// The short wait lets a run of arrow key presses finish.
+function changed(){
+  if (fitting) { say('Still tuning. Press Alt+S to stop it first.'); return; }
+  var p = getParams(); clearTimeout(timer); timer = 0;
+  if (!live) return;
+  if (JSON.stringify(p) === lastKey) return;         // already heard, for example by Alt+G before leaving the field
+  audio(); timer = setTimeout(function(){ timer = 0; generate(p, 'brief'); }, 300);
+}
+function stopAll(){
+  var on = live || current; live = false; cancelJob();
+  if (fitting) { fitting = false; stopAudio(); say('Tuning cancelled. The parameters are unchanged.'); }
+  else if (on) { stopAudio(); say('Stopped.'); }
+  else say('Nothing is playing.');
+}
+
+/* ---------------- results ---------------- */
+function showReadout(){
+  var i = last.info, F = i.flow, p = last.p, dl = $('readout'), rows = [
+    ['Flow speed', sig(F.speed) + ' m/s' + (F.speed ? ', ' + (F.reynolds < 500 ? 'smooth' : F.reynolds < 2000 ? 'partly turbulent' : 'turbulent') + ' (Reynolds number ' + sig(F.reynolds) + ')' : '')],
+    ['Speed on landing', sig(F.plunge) + ' m/s. Air is trapped above ' + sig(F.uc) + ' m/s'],
+    ['Flow at each spill point', sig(F.discharge * 1000) + ' litres per second'],
+    ['Bubbles trapped', sig(i.bubbles) + ' per second' + (i.keepBubbles < 1 ? ', of which ' + sig(100 * i.keepBubbles) + ' percent were drawn, each louder' : '')],
+    ['Typical largest bubble', fmt(F.hinze * 1000, 1) + ' mm radius' + (FC.bubble(F.hinze, p).f ? ', which rings at ' + sig(FC.bubble(F.hinze, p).f) + ' Hz' : ', too damped to ring')],
+    ['Drops striking', sig(i.drops) + ' per second, about ' + fmt(F.dropSize * 1000, 1) + ' mm across'],
+    ['Gas bubbles bursting', sig(i.bursts) + ' per second'],
+    ['Average level where you stand', fmt(i.spl, 0) + ' dB SPL, an estimate'],
+    ['Digital peak', fmt(last.dbfs, 1) + ' dBFS' + (last.limited ? ', soft limited' : '')],
+    ['Time to generate and measure', last.ms + ' ms']
+  ];
+  dl.textContent = ''; rows.forEach(function(r){ dl.append(el('dt', r[0]), el('dd', r[1])); });
+}
+function table(caption, head, rows){
+  var t = el('table'), h = el('tr'), th = el('thead'), tb = el('tbody'); t.append(el('caption', caption));
+  head.forEach(function(x){ var c = el('th', x); c.scope = 'col'; h.append(c); }); th.append(h); t.append(th, tb);
+  rows.forEach(function(r){ var tr = el('tr'); r.forEach(function(x, i){ var c = el(i ? 'td' : 'th', x); if (!i) c.scope = 'row'; tr.append(c); }); tb.append(tr); });
+  return t;
+}
+function showTables(){
+  var box = $('tables'), sets = []; box.textContent = '';
+  if (model) sets.push(['Model', model]); if (ref) sets.push(['Recording', ref]);
+  $('summary').textContent = !sets.length ? 'Nothing measured yet.' : model && ref ? 'Average spectrum mismatch: ' + fmt(FC.bandError(model, ref), 1) + ' dB. Lower is closer; under 5 is a good match.'
+    : model ? 'Model measured. Load a recording to compare.' : 'Recording measured. Generate the model to compare.';
+  if (!sets.length) return;
+  var head = ['Measure'].concat(sets.map(function(s){ return s[0]; }));
+  function row(name, f){ return [name].concat(sets.map(function(s){ return f(s[1]); })); }
+  box.append(table('Overall measurements', head, [
+    row('Centre of the spectrum', function(a){ return Math.round(a.centroid) + ' Hz'; }),
+    row('Sudden rises in one band, per second', function(a){ return fmt(a.chirps, 0); }),
+    row('Middle pitch of those rises', function(a){ return a.p50 + ' Hz'; }),
+    row('Level flutter', function(a){ return fmt(a.fluct, 1) + ' dB'; }),
+    row('Loudest moments above average', function(a){ return fmt(a.peaks, 1) + ' dB'; }),
+    row('Tone clarity (plain noise is about 8)', function(a){ return fmt(a.tone, 1) + ' dB'; })
+  ]));
+  box.append(table('Spectrum: level of each third-octave band relative to the total', ['Band'].concat(head.slice(1)),
+    FC.BANDS.map(function(f, i){ return row(f + ' Hz', function(a){ return fmt(a.bands[i], 1) + ' dB'; }); })));
+}
+
+function makeWav(l, r, fs){
+  var n = l.length, dv = new DataView(new ArrayBuffer(44 + n * 4)), o = 0;
+  function s(t){ for (var i = 0; i < t.length; i++) dv.setUint8(o++, t.charCodeAt(i)); }
+  function u32(v){ dv.setUint32(o, v, true); o += 4; } function u16(v){ dv.setUint16(o, v, true); o += 2; }
+  s('RIFF'); u32(36 + n * 4); s('WAVEfmt '); u32(16); u16(1); u16(2); u32(fs); u32(fs * 4); u16(4); u16(16); s('data'); u32(n * 4);
+  for (var i = 0; i < n; i++) { dv.setInt16(o, Math.round(l[i] * 32767), true); dv.setInt16(o + 2, Math.round(r[i] * 32767), true); o += 4; }
+  return new Blob([dv.buffer], { type: 'audio/wav' });
+}
+
+/* ---------------- events ---------------- */
+$('gen').addEventListener('click', playNow);
+form.addEventListener('change', changed);
+document.addEventListener('keydown', function(ev){
+  if (!ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey || (ev.code !== 'KeyG' && ev.code !== 'KeyS')) return;
+  ev.preventDefault(); if (ev.repeat) return;
+  if (ev.code === 'KeyG') playNow(); else stopAll();
+});
+$('replay').addEventListener('click', function(){ if (!lastBuf) { say('Nothing to play yet. Generate first.'); return; } say('Playing again.'); live = true; play(lastBuf, true, 1); });
+$('stop').addEventListener('click', stopAll);
+$('dl').addEventListener('click', function(){
+  if (!lastBuf) { say('Nothing to download yet. Generate first.'); return; }
+  var a = el('a'), url = URL.createObjectURL(makeWav(last.left, last.right, last.rate)); a.href = url; a.download = 'fluid.wav';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  say('WAV file downloaded as fluid.wav.');
+});
+$('file').addEventListener('change', async function(){
+  var f = this.files[0]; if (!f) return; say('Reading the recording.');
+  try {
+    var b = await new OfflineAudioContext(1, 1, 44100).decodeAudioData(await f.arrayBuffer());
+    var n = Math.min(b.length, 20 * b.sampleRate), l = b.getChannelData(0).slice(0, n);
+    var a = FC.analyze(b.numberOfChannels > 1 ? FC.mix(l, b.getChannelData(1).slice(0, n)) : l, b.sampleRate);
+    if (!a) { say('That recording is silent or too short to measure.'); return; }
+    ref = a; refBuf = b; enable('playref', true); enable('fit', true); showTables(); say((model ? 'Recording measured. ' : '') + $('summary').textContent);
+  } catch (e) { say('Could not read that file as audio.'); }
+});
+$('playref').addEventListener('click', function(){ if (!refBuf) { say('Choose a recording first.'); return; } live = false; cancelJob(); play(refBuf, false, 1); say('Playing the recording.'); });
+$('fit').addEventListener('click', function(){
+  if (!ref) { say('Choose a recording first.'); return; }
+  if (fitting) return;
+  var p = getParams(); p.hear = 'all'; live = false; cancelJob(); audio(); stopAudio(); fitting = true; enable('stop', true); say('Tuning. This can take up to a minute. Press Alt+S to cancel.');
+  setTimeout(function(){
+    var f; try { f = FC.fitter(ref, p); } catch (e) { fitting = false; enable('stop', false); say('Tuning failed: ' + e.message); return; }
+    (function go(){
+      if (!fitting) return;
+      if (f.step()) {
+        fitting = false; enable('stop', false); setParams(f.best); $('surface').value = 'custom';
+        generate(getParams(), 'brief', 'Tuning finished after ' + f.tries + ' tries. Average spectrum mismatch: @ dB. ');
+      } else { if (f.tries % 50 === 0) say('Still tuning, ' + f.tries + ' tries so far.'); setTimeout(go, 0); }
+    })();
+  }, 60);
+});
+
+setParams(Object.assign({}, FC.DEFAULTS, FC.PRESETS[0].p, EXTRA));
+})();
+</script>
+</body>
+</html>
