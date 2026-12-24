@@ -147,12 +147,14 @@
 <h3>Approximations and guesses</h3>
 <ul>
   <li>The percentage of trapped air is a dial. It is not predicted.</li>
+  <li>Trapped bubble size overrides the physics unless it is 1. It is there so you can hear what bubble size does.</li>
   <li>Every spill point has the same width, depth and speed of flow.</li>
   <li>How hard each new bubble is set ringing, and the strength of the roar and gas rush, were chosen by comparison with recordings.</li>
   <li>Sound levels in decibels are estimates of the right order, not predictions.</li>
   <li>Fluid properties are typical values. Real mud, porridge and lava vary enormously.</li>
   <li>Places are diffuse reverberation with a chosen decay, not a model of a particular cave or gorge.</li>
-  <li>Very dense flows draw a random share of the bubbles and drops, each one louder, to keep the same average power.</li>
+  <li>In dense flows, only the largest trapped bubbles, up to 9,000 per second, are worked out one by one. The rest overlap so much that they are made together, as noise with the spectrum and loudness those bubbles would have.</li>
+  <li>In very dense flows, only a random share of the drops and bursting bubbles is worked out, each one louder, to keep the same average power.</li>
   <li>Left out: rocks knocking, waves, and the resonance of a bottle or glass being filled.</li>
 </ul>
 </main>
@@ -167,7 +169,7 @@
   'use strict';
   var FC = {};
   var PI = Math.PI, G = 9.81, P0 = 101325, GAMMA = 1.4, RHO_AIR = 1.2, C_AIR = 343, C_LIQ = 1481, D_AIR = 2.1e-5;
-  var MAX_BUBBLES = 9000, MAX_DROPS = 4000, MAX_BURSTS = 400, GAS_SPREAD = 0.65, KICK = 7, HISS = 2;   // most events drawn per second
+  var MAX_BUBBLES = 9000, OVERLAP = 60, MAX_DROPS = 4000, MAX_BURSTS = 400, GAS_SPREAD = 0.65, KICK = 7, HISS = 2;   // most events drawn per second
 
   /* ---------- what is flowing ----------
      rho density kg/m3, mu viscosity Pa s, sigma surface tension N/m,
@@ -205,10 +207,11 @@
 
   /* ---------- where you are ----------
      rt decay times (RT60) in s for lows, mids and highs; wetDb level against the direct sound at 2 m;
-     first arrival of reflections, s; early count of separate early reflections */
+     first arrival of reflections, s; early count of separate early reflections;
+     far the distance, m, beyond which reflections fade like the direct sound, because nothing encloses them */
   FC.PLACES = {
-    open:    { label: 'Open ground',         rt: [0.3, 0.25, 0.15], wetDb: -24, first: 0.004, early: 2 },
-    forest:  { label: 'Forest',              rt: [0.9, 0.8, 0.4],   wetDb: -17, first: 0.012, early: 10 },
+    open:    { label: 'Open ground',         rt: [0.3, 0.25, 0.15], wetDb: -24, far: 2, first: 0.004, early: 2 },
+    forest:  { label: 'Forest',              rt: [0.9, 0.8, 0.4],   wetDb: -17, far: 5, first: 0.012, early: 10 },
     gorge:   { label: 'Rocky gorge',         rt: [1.6, 1.4, 0.7],   wetDb: -9,  first: 0.010, early: 8 },
     cave:    { label: 'Cave',                rt: [3.2, 2.4, 1.0],   wetDb: -1,  first: 0.006, early: 12 },
     culvert: { label: 'Culvert or tunnel',   rt: [1.8, 1.2, 0.5],   wetDb: 0,   first: 0.002, early: 16 },
@@ -218,7 +221,7 @@
   FC.DEFAULTS = {
     fluid: 'water', rho: 998, mu: 0.001, sigma: 0.0728, yieldPa: 0, tempC: 15,
     surface: 'pebbles', rock: 0.08, drop: 0.04, hard: 0.9, pool: 0.9, ring: 'none',
-    depth: 0.05, slope: 3, width: 0.08, sites: 8, air: 0.1,
+    depth: 0.05, slope: 3, width: 0.08, sites: 8, air: 0.1, bubbleSize: 1,
     gas: 0, gasR: 10,
     place: 'open', wet: 1, distance: 2, seed: 1, loop: 20, hear: 'all'
   };
@@ -235,7 +238,7 @@
     scene('Fast alpine brook', 'water', 'pebbles', 'forest', { depth: 0.05, slope: 8, width: 0.05, rock: 0.05, drop: 0.2, pool: 0.5, sites: 20, air: 0.5, distance: 2 }, 'water-alpine-brook'),
     scene('Mountain river', 'water', 'boulders', 'forest', { depth: 0.15, slope: 3, width: 0.25, rock: 0.25, drop: 0.3, pool: 0.45, sites: 24, air: 4, distance: 3 }, 'water-mountain-river'),
     scene('Small waterfall', 'water', 'ledge', 'forest', { depth: 0.05, slope: 5, width: 0.15, rock: 0.15, drop: 0.4, pool: 0.4, sites: 20, air: 0.8, distance: 2 }, 'water-small-waterfall'),
-    scene('Large waterfall', 'water', 'ledge', 'gorge', { depth: 0.4, slope: 4, width: 0.47, rock: 0.47, drop: 4, pool: 0.4, sites: 12, air: 2, distance: 15 }, 'water-large-waterfall'),
+    scene('Large waterfall', 'water', 'ledge', 'gorge', { depth: 0.2, slope: 175, width: 0.47, rock: 0.47, drop: 12, pool: 0.4, sites: 12, air: 2, distance: 15 }, 'water-large-waterfall'),
     scene('Stream in a cave', 'water', 'pebbles', 'cave', { depth: 0.025, slope: 3, width: 0.04, rock: 0.04, drop: 0.5, pool: 0.3, sites: 3, air: 10, distance: 2 }, 'water-stream-in-cave'),
     scene('Stream in a culvert', 'water', 'slab', 'culvert', { depth: 0.005, slope: 0.5, width: 0.08, drop: 0.15, pool: 0.9, sites: 6, air: 0.5, distance: 2 }, 'water-stream-in-culvert'),
     scene('Pipe spilling onto gravel', 'water', 'gravel', 'open', { depth: 0.015, slope: 3, width: 0.08, drop: 1.2, pool: 0.1, sites: 1, air: 1.3, distance: 0.7 }, 'water-pipe-onto-gravel'),
@@ -313,13 +316,15 @@
     // Largest bubble turbulence leaves whole; sticky fluids resist being broken up
     var hinze = eps > 0 ? Math.pow(2, -1.6) * Math.pow(eps, -0.4) * Math.pow(4.7 * p.sigma / p.rho, 0.6) : 0.01;
     hinze = Math.min(0.01, hinze * Math.pow(1 + p.mu * ut / p.sigma, 0.6));
+    // The listener's own scaling of every trapped bubble; 1 leaves the sizes the turbulence gives.
+    var k = p.bubbleSize, largest = Math.max(4e-4, Math.min(8 * hinze, 0.2 * p.width, 0.015));
     var q = moving ? u * h * p.width : 0;                               // m3/s in one stream
     // Splashing threshold of Mundo and others for a sheet landing
     var Lh = Math.min(h, 0.02), We = p.rho * up * up * Lh / p.sigma, K = Math.sqrt(We) * Math.pow(Math.max(p.rho * up * Lh / p.mu, 1e-9), 0.25);
     var splash = K > 58 ? 1 - Math.pow(58 / K, 1.5) : 0;
     var drop = up > 0 ? Math.min(0.0055, Math.max(0.0006, 14 * p.sigma / (p.rho * (0.25 + up * up)))) : 0;
-    return { speed: u, reynolds: Re, plunge: up, turb: ut, turbulent: turbulent, uc: uc, entrain: entrain, eps: eps, hinze: hinze,
-      rmin: 2e-4, rmax: Math.max(4e-4, Math.min(8 * hinze, 0.2 * p.width, 0.015)), scale: L,
+    return { speed: u, reynolds: Re, plunge: up, turb: ut, turbulent: turbulent, uc: uc, entrain: entrain, eps: eps, hinze: k * hinze,
+      rmin: k * 2e-4, rmax: k * largest, scale: L,
       discharge: q, airFlow: q * p.air / 100 * entrain * p.pool, burstRate: up > 0 ? 0.8 * up / L : 0,
       splash: splash, dropSize: drop, dropFlow: q * 0.0008 * splash };
   };
@@ -341,11 +346,20 @@
     var a = F.rmin, b = F.rmax, h = Math.min(Math.max(F.hinze, a), b);
     var A = 2 * (Math.pow(a, -0.5) - Math.pow(h, -0.5)), k = Math.pow(h, -1.5 + 10 / 3), q = 7 / 3;
     var B = k * (Math.pow(h, -q) - Math.pow(b, -q)) / q;
-    return function (u) {
+    var draw = function (u) {
       var x = u * (A + B);
       if (x < A) return Math.pow(Math.pow(a, -0.5) - x / 2, -2);
       return Math.pow(Math.pow(h, -q) - (x - A) * q / k, -1 / q);
     };
+    // Share of bubbles smaller than R, and the volume they hold per bubble of any size
+    draw.below = function (R) { return (R < h ? 2 * (Math.pow(a, -0.5) - Math.pow(R, -0.5)) : A + k * (Math.pow(h, -q) - Math.pow(R, -q)) / q) / (A + B); };
+    draw.volume = function (R) {
+      var m = Math.min(R, h), v = (Math.pow(m, 2.5) - Math.pow(a, 2.5)) / 2.5;
+      if (R > h) v += 1.5 * k * (Math.pow(R, 2 / 3) - Math.pow(h, 2 / 3));
+      return 4 / 3 * PI * v / (A + B);
+    };
+    draw.largest = b;
+    return draw;
   }
 
   // Adds one bubble. eps is its first swing in radius, as a fraction of R. Pressure is for 1 m in air.
@@ -373,6 +387,34 @@
   }
   function kick(R, F, p, r, extra) {   // first swing: surface tension snapping shut, plus turbulence
     return Math.min(0.12, KICK * (2 * p.sigma / R + 0.3 * p.rho * F.turb * F.turb + (extra || 0)) / (3 * GAMMA * P0) * Math.exp(0.6 * gauss(r)));
+  }
+
+  // The wash: the sound of all bubbles smaller than Rc together, when there are too many to work out singly.
+  // Thousands of overlapping rings add up to noise, so sample rings give the spectrum and noise is shaped to match.
+  // Returns two independent noises for one bubble per second; the pressure grows as the square root of the rate.
+  function washNoise(sr, n, size, Rc, F, p, r) {
+    var N = 32768, M = 3000, y = new Float64Array(N), im = new Float64Array(N), own = rng(20011), a = F.rmin, all = size.below(Rc), i, k;
+    for (i = 0; i < M; i++) {   // sizes spread evenly by ratio, each weighted by how common it is
+      var lo = a * Math.pow(Rc / a, i / M), hi = a * Math.pow(Rc / a, (i + 1) / M), R = Math.sqrt(lo * hi), share = Math.max(0, size.below(hi) - size.below(lo)) / all;
+      addBubble(y, sr, own() * N / sr, R, R * (1.05 + 5 * own() * own()), Math.sqrt(share) * kick(R, F, p, own), p);
+    }
+    fft(y, im, false);
+    // Average the energy over sixth-octave bands, then read between them
+    var fr = [], en = [], f0 = 40;
+    while (f0 < sr / 2) {
+      var f1 = Math.max(f0 * 1.1225, f0 + 8 * sr / N), k0 = Math.ceil(f0 * N / sr), k1 = Math.min(N / 2, Math.ceil(f1 * N / sr)), e = 0;
+      for (k = k0; k < k1; k++) e += y[k] * y[k] + im[k] * im[k];
+      if (k1 > k0) { fr.push(Math.sqrt(f0 * f1)); en.push(e / (k1 - k0) / (sr * sr)); }
+      f0 = f1;
+    }
+    var u = new Float64Array(n), v = new Float64Array(n), j = 0;
+    for (k = 1; k < n / 2; k++) {
+      var f = k * sr / n; while (j < fr.length - 2 && f > fr[j + 1]) j++;
+      var x = Math.min(1, Math.max(0, (f - fr[j]) / (fr[j + 1] - fr[j]))), s = Math.sqrt((en[j] * (1 - x) + en[j + 1] * x) * sr / n) * n;
+      u[k] = s * gauss(r); v[k] = s * gauss(r); u[n - k] = s * gauss(r); v[n - k] = s * gauss(r);
+    }
+    fft(u, v, true);
+    return [u, v];
   }
 
   /* ---------- 2. bubbles bursting open at the surface ----------
@@ -456,8 +498,8 @@
   /* ---------- the place ---------- */
   function placeResponse(p, sr, n, r) {
     var P = FC.PLACES[p.place] || FC.PLACES.open, len = Math.min(n, Math.ceil(P.rt[0] * 1.1 * sr)), chans = [];
-    // The direct sound fades with distance; the reflected field hardly does.
-    var wet = p.wet * Math.pow(10, P.wetDb / 20) / 2;
+    // The direct sound fades with distance; the reflected field hardly does, unless the place is open.
+    var wet = p.wet * Math.pow(10, P.wetDb / 20) / 2 * Math.min(1, (P.far || Infinity) / p.distance);
     if (!(wet > 0)) return null;
     for (var c = 0; c < 2; c++) {
       var h = new Float64Array(n), k1 = 1 - Math.exp(-2 * PI * 400 / sr), k2 = 1 - Math.exp(-2 * PI * 3000 / sr), l1 = 0, l2 = 0, e = 0, i;
@@ -489,9 +531,17 @@
 
     var size = sizeSampler(F), meanVol = 0;
     for (i = 0; i < 4000; i++) meanVol += 4 / 3 * PI * Math.pow(size((i + 0.5) / 4000), 3) / 4000;
-    // Dense flows: draw a random share of the events, each louder, for the same average power.
+    // Dense flows. Bubbles: the largest are worked out one by one, the rest together as a wash of noise.
+    // Drops and bursts: a random share is worked out, each louder, for the same average power.
     var on = function (k) { return p.hear === 'all' || p.hear === k; };   // solo one source, for listening
-    var wantB = on('bubbles') ? sites * F.airFlow / meanVol : 0, keepB = Math.min(1, MAX_BUBBLES / Math.max(wantB, 1e-9)), upB = 1 / Math.sqrt(keepB);
+    var wantB = on('bubbles') ? sites * F.airFlow / meanVol : 0, keepB = Math.min(1, MAX_BUBBLES / Math.max(wantB, 1e-9)), wash = null, volSmall = 0;
+    if (keepB < 1) {
+      var volAll = size.volume(size.largest); wantB = sites * F.airFlow / volAll;
+      // Big bubbles ring for longer, so fewer need working out singly before their rings merge.
+      for (i = 0; i < 20; i++) keepB = Math.min(MAX_BUBBLES, Math.sqrt(keepB * wantB * OVERLAP * FC.bubble(size(1 - keepB), p).beta)) / wantB;
+      var cutR = size(1 - keepB);
+      volSmall = size.volume(cutR); wash = washNoise(sr, n, size, cutR, F, p, r);
+    }
     var dv = PI / 6 * Math.pow(F.dropSize, 3) * 1.6, wantD = dv > 0 && on('drops') ? sites * F.dropFlow * (1.15 - p.pool) / dv : 0;
     var keepD = Math.min(1, MAX_DROPS / Math.max(wantD, 1e-9)), upD = 1 / Math.sqrt(keepD);
     var Rg = p.gasR / 1000, gv = 4 / 3 * PI * Rg * Rg * Rg * GAS_VOL, wantG = on('bursts') ? p.gas / 1e3 / gv : 0;
@@ -503,14 +553,33 @@
       var x = sites > 1 ? (s / (sites - 1) - 0.5) * Math.min(3, 0.6 + sites * Math.max(0.15, p.width)) : 0, y = p.distance + (sites > 1 ? 0.4 * (r() - 0.5) * p.distance : 0);
       var dist = Math.hypot(x, y), strength = Math.exp(0.4 * gauss(r) - 0.08);
       if (wantB > 0) {
+        var rate = wash ? new Float64Array(n) : null;                    // wash bubbles per second, over time
         for (t = expo(r) / F.burstRate; t < T; t += expo(r) / F.burstRate) {
-          var vol = keepB * F.airFlow / F.burstRate * strength * Math.exp(0.6 * gauss(r) - 0.18), spread = 0.6 * F.scale / F.plunge;
+          var vol = F.airFlow / F.burstRate * strength * Math.exp(0.6 * gauss(r) - 0.18), spread = 0.6 * F.scale / F.plunge;
+          if (wash) {
+            // Share out the gulp as below, but skip over the run of small bubbles before each big one
+            var small = 0;
+            while (vol > 0) {
+              var run = Math.min(vol, expo(r) * volSmall / keepB); small += run; vol -= run; if (!(vol > 0)) break;
+              var big = size(1 - keepB * r()), vb = 4 / 3 * PI * big * big * big;
+              if (vb > vol && r() > vol / vb) break;
+              vol -= vb; addBubble(mono, sr, (t + expo(r) * spread) % T, big, big * (1.05 + 5 * r() * r()), kick(big, F, p, r), p);
+            }
+            rate[Math.floor(t * sr) % n] += small * (1 - keepB) / volSmall / spread;
+            continue;
+          }
           for (var guard = 0; vol > 0 && guard < 60000; guard++) {
             var a = size(r()), v = 4 / 3 * PI * a * a * a;
             if (v > vol && r() > vol / v) break;
             vol -= v;
-            addBubble(mono, sr, (t + expo(r) * spread) % T, a, a * (1.05 + 5 * r() * r()), upB * kick(a, F, p, r), p);
+            addBubble(mono, sr, (t + expo(r) * spread) % T, a, a * (1.05 + 5 * r() * r()), kick(a, F, p, r), p);
           }
+        }
+        if (wash) {   // each gulp of air swells the wash, which then dies away as its bubbles finish forming
+          var fade = Math.exp(-F.plunge / (0.6 * F.scale * sr)), now = 0, tone = wash[s % 2], from = Math.floor(r() * n);
+          for (i = 0; i < n; i++) now = now * fade + rate[i];
+          now /= 1 - Math.pow(fade, n);                                  // so that the end of the loop runs into its start
+          for (i = 0; i < n; i++) { now = now * fade + rate[i]; mono[i] += Math.sqrt(now) * tone[(i + from) % n]; }
         }
       }
       if (wantD > 0) {
@@ -550,7 +619,7 @@
         var A = amp * roar.at(f), c1 = gauss(r), c2 = gauss(r), c3 = gauss(r), c4 = gauss(r), c5 = gauss(r), c6 = gauss(r);
         lr += A * (0.7 * c1 + 0.7 * c3); li += A * (0.7 * c2 + 0.7 * c4); rr += A * (0.7 * c1 + 0.7 * c5); ri += A * (0.7 * c2 + 0.7 * c6);
       }
-      if (ir) {   // direct sound plus reflections; reflected level does not fall with distance
+      if (ir) {   // direct sound plus reflections; in enclosed places the reflected level does not fall with distance
         var hlr = (HL[k] + HL[m]) / 2, hli = (HR[k] - HR[m]) / 2, hrr = (HR[k] + HR[m]) / 2, hri = (HL[m] - HL[k]) / 2;
         var a1 = 1 + p.distance * hlr, b1 = p.distance * hli, a2 = 1 + p.distance * hrr, b2 = p.distance * hri, q1;
         q1 = lr * a1 - li * b1; li = lr * b1 + li * a1; lr = q1; q1 = rr * a2 - ri * b2; ri = rr * b2 + ri * a2; rr = q1;
@@ -705,19 +774,21 @@ var GROUPS = [
     { id:'sites', type:'number', label:'Number of spill points or gas vents', min:1, max:24, step:1,
       hint:'Spread from left to right. Few sounds like a trickle, many like a river. 1 to 24.' },
     { id:'air', type:'number', label:'Trapped air (percent of the flow)', min:0, max:20, step:'any',
-      hint:'Air folded in where the fluid lands, if it lands fast enough. More gives more bubbles. 0 to 20.' }
+      hint:'Air folded in where the fluid lands, if it lands fast enough. More gives more bubbles. 0 to 20.' },
+    { id:'bubbleSize', type:'number', label:'Trapped bubble size (1 is what the flow predicts)', min:0.2, max:5, step:'any',
+      hint:'Scales every bubble of trapped air. 2 makes them twice as big and about an octave lower, with fewer of them. Has no effect if no air is trapped. 0.2 to 5.' }
   ]},
   { legend:'Gas from below', items:[
     { id:'gas', type:'number', label:'Gas released (litres per second)', min:0, max:500, step:'any',
       hint:'Steam or gas rising through the fluid, as in boiling, mud pots and lava. Total for all vents. 0 to 500.' },
-    { id:'gasR', type:'number', label:'Typical gas bubble radius (millimetres)', min:1, max:300, step:'any',
-      hint:'Sizes vary widely around this. Bigger bubbles make deeper, louder plops. 1 to 300.' }
+    { id:'gasR', type:'number', label:'Size of gas bubbles from below (radius in millimetres)', min:1, max:300, step:'any',
+      hint:'Has no effect when Gas released is 0. Sizes vary widely around this. Bigger bubbles make deeper, louder plops. 1 to 300.' }
   ]},
   { legend:'Surroundings', items:[
     { id:'place', type:'select', label:'Place', options:opts(FC.PLACES), hint:'What reflects the sound back to you.' },
     { id:'wet', type:'number', label:'Reflected sound (0 to 3)', min:0, max:3, step:'any', hint:'1 is typical for the place. 0 leaves only the direct sound.' },
     { id:'distance', type:'number', label:'Your distance (metres)', min:0.2, max:300, step:'any',
-      hint:'Further away is quieter, narrower and more reverberant, and far away it loses its highs. 0.2 to 300.' }
+      hint:'Further away is quieter and narrower, and far away it loses its highs. It is also more reverberant in enclosed places. 0.2 to 300.' }
   ]},
   { legend:'Output', items:[
     { id:'hear', type:'select', label:'Listen to', options:[['all','Everything'],['bubbles','Ringing bubbles only'],['drops','Drops and splashes only'],['bursts','Bursting gas bubbles only'],['roar','Roar only']],
@@ -889,7 +960,7 @@ function why(p, F){
 }
 // how: 'full' gives a full report; 'brief' says little, so that speech does not cover the sound.
 function generate(p, how, lead){
-  cancelJob(); audio(); live = true; enable('stop', true); lastKey = JSON.stringify(p);
+  cancelJob(); audio(); live = true; enable('stop', true); lastKey = keyOf(p);
   var rate = ctx.sampleRate, t0 = performance.now(), full = how === 'full';
   if (full) say('Generating.');
   compute(p, rate, function(r, a){
@@ -909,13 +980,21 @@ function generate(p, how, lead){
   }, function(msg){ lastKey = ''; say('Generation failed: ' + msg + '. Try different parameters.'); });
 }
 function playNow(){ if (fitting) say('Still tuning. Press Alt+S to stop it first.'); else generate(getParams(), 'full'); }
+// Bubble sizes make no difference when there are no such bubbles. idle says why; keyOf ignores them, so the same sound is not made again.
+function idle(id, p){
+  if (id === 'gasR' && !(p.gas > 0)) return 'No effect: no gas is being released.';
+  if (id === 'bubbleSize' && !(FC.flow(p).airFlow > 0)) return 'No effect: no air is being trapped.';
+  return '';
+}
+function keyOf(p){ var q = Object.assign({}, p); ['gasR','bubbleSize'].forEach(function(id){ if (idle(id, p)) q[id] = 0; }); return JSON.stringify(q); }
 // A parameter changed. Outside play mode this only brings values into range. Values are read at once, so a number being typed next is never read half finished.
 // The short wait lets a run of arrow key presses finish.
-function changed(){
+function changed(ev){
   if (fitting) { say('Still tuning. Press Alt+S to stop it first.'); return; }
   var p = getParams(); clearTimeout(timer); timer = 0;
+  var note = ev ? idle(ev.target.id, p) : ''; if (note) say(note);
   if (!live) return;
-  if (JSON.stringify(p) === lastKey) return;         // already heard, for example by Alt+G before leaving the field
+  if (keyOf(p) === lastKey) return;         // already heard, for example by Alt+G before leaving the field
   audio(); timer = setTimeout(function(){ timer = 0; generate(p, 'brief'); }, 300);
 }
 function stopAll(){
@@ -931,8 +1010,8 @@ function showReadout(){
     ['Flow speed', sig(F.speed) + ' m/s' + (F.speed ? ', ' + (F.reynolds < 500 ? 'smooth' : F.reynolds < 2000 ? 'partly turbulent' : 'turbulent') + ' (Reynolds number ' + sig(F.reynolds) + ')' : '')],
     ['Speed on landing', sig(F.plunge) + ' m/s. Air is trapped above ' + sig(F.uc) + ' m/s'],
     ['Flow at each spill point', sig(F.discharge * 1000) + ' litres per second'],
-    ['Bubbles trapped', sig(i.bubbles) + ' per second' + (i.keepBubbles < 1 ? ', of which ' + sig(100 * i.keepBubbles) + ' percent were drawn, each louder' : '')],
-    ['Typical largest bubble', fmt(F.hinze * 1000, 1) + ' mm radius' + (FC.bubble(F.hinze, p).f ? ', which rings at ' + sig(FC.bubble(F.hinze, p).f) + ' Hz' : ', too damped to ring')],
+    ['Bubbles trapped', sig(i.bubbles) + ' per second' + (i.keepBubbles < 1 ? '. The largest ' + sig(i.bubbles * i.keepBubbles) + ' were worked out one by one, the rest together as noise' : '')],
+    ['Typical largest trapped bubble', fmt(F.hinze * 1000, 1) + ' mm radius' + (FC.bubble(F.hinze, p).f ? ', which rings at ' + sig(FC.bubble(F.hinze, p).f) + ' Hz' : ', too damped to ring')],
     ['Drops striking', sig(i.drops) + ' per second, about ' + fmt(F.dropSize * 1000, 1) + ' mm across'],
     ['Gas bubbles bursting', sig(i.bursts) + ' per second'],
     ['Average level where you stand', fmt(i.spl, 0) + ' dB SPL, an estimate'],

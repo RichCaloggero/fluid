@@ -5,8 +5,9 @@ exports.PAGE = path.join(__dirname, '..', 'fluid-synthesiser.html');
 exports.RECORDINGS = path.join(__dirname, 'recordings');
 exports.OUTPUT = path.join(__dirname, 'output');
 
-exports.loadCore = function (file = exports.PAGE) {
-  const t = fs.readFileSync(file, 'utf8');
+// change: optional function that alters the source text first, for experiments
+exports.loadCore = function (file = exports.PAGE, change = t => t) {
+  const t = change(fs.readFileSync(file, 'utf8'));
   if (file.endsWith('.js')) { const g = {}; new Function('self', 'module', t)(g, undefined); return g.FluidCore; }
   const g = {};
   new Function('self', 'module', t.match(/<script[^>]*>([\s\S]*?)<\/script>/)[1])(g, undefined);

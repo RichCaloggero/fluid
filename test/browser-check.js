@@ -57,7 +57,16 @@ async function auto() {
   await run("document.getElementById('newseed').click()"); await quiet('New random seed');
   await run("[...document.querySelectorAll('#presets button')][0].click()"); await quiet('a scene'); check(/Press Alt\+G to play/.test(await status()), 'the scene says how to play it');
   await run("document.getElementById('loop').value = '5'"); await altG(); await until(DONE); check(await playing() && await starts() === 1, 'Alt+G then starts play mode');
-  await run("document.getElementById('sites').value = '14'");
+  // Bubble sizes that make no difference: say so, and do not play the same sound again
+  let same = await starts(); await focus('gasR'); await clear(); await up(); await sleep(900);
+  check(/^No effect: no gas/.test(await status()) && await starts() === same && await val('gasR') === '10.1', 'gas bubble size with no gas says so and does not replay: ' + await status());
+  await run("document.getElementById('gas').value = '1'"); await clear(); await up(); await settle(); check(await starts() === same + 1 && /^Playing/.test(await status()), 'with gas released, gas bubble size plays');
+  await run("document.getElementById('gas').value = '0'"); await focus('bubbleSize'); await clear(); await up(); await settle(); check(await starts() === same + 2 && await val('bubbleSize') === '1.01', 'trapped bubble size plays');
+  await run("document.getElementById('air').value = '0'"); await focus('air'); await run("document.activeElement.dispatchEvent(new Event('change', { bubbles: true }))"); await clear(); await settle(); same = await starts();
+  await focus('bubbleSize'); await clear(); await up(); await sleep(900); check(/^No effect: no air/.test(await status()) && await starts() === same, 'trapped bubble size with no trapped air says so and does not replay');
+  await altS(); await clear(); await focus('gasR'); await up(); await sleep(900); check(/^No effect/.test(await status()) && await starts() === same, 'the message is also given while stopped');
+  await run("[...document.querySelectorAll('#presets button')][0].click()"); check(await val('bubbleSize') === '1', 'a scene sets trapped bubble size back to 1');
+  await altG(); await until(DONE); await run("starts = 1; document.getElementById('sites').value = '14'");
   await focus('sites'); await run('moves = 0'); await clear(); await up(); await settle();
   check(await playing() && await val('sites') === '15' && await run('moves') === 0, 'one arrow press plays the new value and leaves focus there: ' + await status());
   let n = await starts(); await clear(); for (let i = 0; i < 5; i++) await up(); await settle();
