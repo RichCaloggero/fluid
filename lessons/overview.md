@@ -184,6 +184,8 @@ The hole keeps growing, so the note slides up. A wide hole also lets the sound o
 
 Thin fluids open quickly, limited by the weight of the skin. Thick ones open slowly, limited by viscosity.
 
+Lava is so sticky that it behaves differently. It keeps a skin several times thicker, which takes a tenth of a second or so to open. Meanwhile the dome sinks and keeps pushing gas out through the narrow gap. Fast gas in a narrow gap is turbulent, so you hear a whoosh instead of a pop. The program adds this as noise that is louder when the gas is faster, and deeper as the hole widens. Fluids as thin as mud and porridge are not affected.
+
 **Try it:** play "Hot mud pots", and change the size of the gas bubbles from 10 to 60 millimetres. The same amount of gas makes fewer, deeper and louder plops.
 
 ## Stage 6: the roar
@@ -194,7 +196,7 @@ The roar is random noise, but its spectrum and its loudness are calculated. It h
 
 - **Churning water.** Its energy is centred on the landing speed divided by the size of the swirls. For the large waterfall that is about 35 hertz. Its strength grows with density, flow and speed.
 - **Bubble clouds.** A crowd of bubbles can swell and shrink together, as one body. Water full of bubbles is springy like air but heavy like water, so sound crosses it slowly, at a few tens of metres per second in the densest clouds. This gives a large cloud a very deep note.
-- **Escaping gas.** A hiss, used only when gas is released from below. It is much stronger for steam than for cool gas.
+- **Escaping gas.** A hiss, used only when gas is released from below. It is much stronger for steam than for cool gas. It surges slowly at random, because the gas does not escape evenly.
 
 How these change with speed and size follows simplified physics. Their overall strengths were chosen by comparison with recordings.
 
@@ -240,7 +242,7 @@ These differences are added into one score. The program then changes one paramet
 ## How the result was checked
 
 - **Known answers.** The bubble frequency, the speed of a smooth film and the fall in level with distance are compared with textbook results.
-- **Real recordings.** Fourteen of the scenes are compared with recordings, using the 25 bands. The typical difference is between 2.7 and 6.5 decibels, and under 5 for most of them. The large waterfall and the brook are the closest. Oil and the downspout are the furthest away.
+- **Real recordings.** Fourteen of the scenes are compared with recordings, using the 25 bands. The typical difference is between 2.7 and 6.6 decibels, and under 5 for most of them. The large waterfall is the closest. Oil and the downspout are the furthest away.
 - **Random settings.** Dozens of random combinations are rendered to make sure nothing fails.
 - **The page.** A hidden browser checks the controls, the keyboard and the focus.
 
@@ -262,7 +264,7 @@ These parts are reasonable shapes with strengths chosen by judgement, or by comp
 - the share of air that is trapped, which you set yourself
 - how hard each bubble is set ringing
 - the strength of the roar and the hiss
-- the thickness of a bubble's skin before it bursts
+- the thickness of a bubble's skin before it bursts, and the loudness of the gas rushing out of lava
 - the notes and fading of metal and wood
 - how much sound each place reflects
 - overall loudness, which is an estimate only
@@ -274,6 +276,7 @@ These parts are reasonable shapes with strengths chosen by judgement, or by comp
 - Very heavy flows use a sample of loud drops in place of all of them.
 - Every spill point has the same width, depth and speed.
 - Mercury, honey, milk and water on sheet metal have not been compared with recordings.
+- The lava recording also contains loud pops from rocks falling into the lava. The synthesiser does not model them, so the scene is compared with 5 seconds that are almost free of them.
 - Rocks knocking together, waves, and the note of a bottle or glass being filled are left out.
 
 ## Further reading

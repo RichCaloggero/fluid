@@ -37,5 +37,6 @@ After `scenes` or `summary` you can add a word, such as `brook`, to limit the ru
 
 - The recordings do not say how deep, fast or far away the fluid was. The scenes were tuned to match, so a good match does not prove the physics.
 - Each scene is compared with one recording, and was tuned to that same recording.
+- The lava lake is compared with only 5 seconds of its recording, because the loud pops elsewhere are rocks falling in.
 - Wind, traffic, birds and MP3 compression are in the recordings.
 - No single number says whether a fluid sounds real. Listening is the final test.

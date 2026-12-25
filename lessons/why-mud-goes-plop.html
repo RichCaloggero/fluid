@@ -113,6 +113,14 @@
 <p role="status" id="thick-status"></p>
 <p>In water the skin snaps open and the pop is bright. In mud it opens more slowly, and the pop is deeper. In the thickest, the hole opens so slowly that most of the gas leaks out
   as a rough little puff with hardly any note. They are played equally loud here. In real life the thicker ones are quieter.</p>
+<p>
+  Lava is stickier still, about 200 times as sticky as mud, and it keeps a much thicker skin. This plays a mud bubble and a lava bubble. Both have a radius of 150 millimetres, about as wide as a car tyre is high from the ground to its centre.
+</p>
+<button type="button" class="play" data-sound="lava">Play a mud bubble, then a lava bubble</button>
+<p role="status" id="lava-status"></p>
+<p>
+  The mud pops. The lava opens so slowly that you hear the gas rush out through the growing gap: a <em>whoosh</em>. Thousands of these, large and small, make the steady wash of a lava lake.
+</p>
 
 <h2>Step 5: a whole pool</h2>
 <p>
@@ -143,7 +151,7 @@
 <h2>Try your own numbers</h2>
 <p>
   Press Enter in any box to play four seconds of your pool. You stay in the box, so you can change the number and listen again. Porridge has
-  bubbles of about 7 millimetres and a stickiness of 3. For a lava lake try 80 millimetres, 30 litres and a stickiness of 100.
+  bubbles of about 7 millimetres and a stickiness of 3. For a lava lake try 150 millimetres, 50 litres and a stickiness of 100.
 </p>
 <form id="own" novalidate>
   <div class="field">
@@ -170,6 +178,7 @@
   <li>The bottle rule is well tested for bottles. Treating a bursting bubble as a bottle with a growing neck is supported by experiments on bubbles bursting at a surface.</li>
   <li>The shape of the bubble and the thickness of its skin are estimates, and the pitch depends on them.</li>
   <li>Mud, porridge and lava vary enormously, so take the viscosities as rough guides.</li>
+  <li>The whoosh of lava is the least certain. How fast the gap opens and how loudly the gas rushes out are estimates.</li>
   <li>The clumsy flap and splat of the mud itself is left out.</li>
 </ul>
 
@@ -193,29 +202,36 @@ var Lesson = (function () {
   // One bursting bubble of radius R metres, worked out as in the synthesiser: FluidCore.burst in fluid-synthesiser.html.
   function burst(R, p, r, sr) {
     var c = 331.3 * Math.sqrt(1 + p.tempC / 273.15), rg = 1.2 * (343 / c) * (343 / c);     // speed of sound and density of the hot gas
-    var film = (3e-6 + 0.012 * R * p.mu / (p.mu + 0.05)) * Math.exp(0.4 * S.gauss(r));     // thickness of the skin
+    var film = 3e-6 + 0.012 * R * p.mu / (p.mu + 0.05), thick = p.mu * p.mu / (p.mu * p.mu + 900);
+    film *= 1 + 7 * thick;                                                                 // thickness of the skin: very sticky fluids keep a thick one
+    film *= Math.exp(0.4 * S.gauss(r));
     var over = 4 * p.sigma / R + 0.7 * p.rho * S.G * R + 2 * p.yieldPa;                    // extra pressure inside
     var V = 2.6 * R * R * R, vin = Math.sqrt(2 * p.sigma / (p.rho * film) + over * R / (p.rho * film));
     var rate = p.sigma / (2 * p.mu * film) + over * R / (6 * p.mu * film);                 // how fast the hole grows
-    var hole = 0.03 * R, end = 0.85 * R, P = over, Q = 0, os = 4, dt = 1 / (sr * os), out = [], K = rg * c * c / V, i, push, res, M;
-    for (i = 0; i < sr * 0.12; i++) {
-      var rough = 0.6 * S.gauss(r);
+    var hole = 0.03 * R / (1 + 9 * thick), end = 0.85 * R, P = over, Q = 0, os = 4, dt = 1 / (sr * os), out = [], K = rg * c * c / V, i, push, res, M;
+    var sink = thick * V / (4 * p.mu / over + Math.sqrt(R / S.G)), most = 0, n1 = 0, n2 = 0;   // the dome sinks and keeps pushing gas out
+    for (i = 0; i < sr * (0.12 + 4 * R); i++) {
+      var rough = Math.min(0.9, 0.6 * (1 - thick) * S.gauss(r));
       for (var o = 0; o < os; o++) {
         if (hole < end) hole = Math.min(end, hole + dt / (1 / (hole * rate) + 1 / vin));
-        var A = PI * hole * hole; M = rg * 1.7 * hole / A; var w2 = K / M;                 // K is the spring, M the plug of gas
+        var A = PI * hole * hole; M = Math.max(rg * 1.7 * hole / A, K * dt * dt); var w2 = K / M;                 // K is the spring, M the plug of gas
         res = rg * w2 / (2 * PI * c) + 0.5 * rg * Math.abs(Q) / (A * A) + 0.2 * Math.sqrt(w2) * M;
         var u = Q / A; push = P + rough * 0.5 * rg * u * u;
         Q = (Q + dt * push / M) / (1 + dt * res / M);
-        P -= dt * K * Q;
+        P -= dt * K * (Q - sink * Math.max(0, 1 - P / over) * (1 - hole / end));
       }
-      out.push(1.2 * (push - res * Q) / M / (2 * PI));
+      var jet = Math.min(c, Math.abs(Q) / A), wide = 1 - Math.exp(-2 * PI * Math.min(0.4 * sr, 0.2 * jet / (2 * hole)) / sr);   // the rush of gas
+      n1 += wide * (S.gauss(r) - n1); n2 += wide * 0.3 * (n1 - n2);
+      out.push(1.2 * (push - res * Q) / M / (2 * PI) + thick * 0.4 * rg * jet * jet * jet * hole / c * (n1 - n2) / Math.sqrt(wide + 1e-9));
+      most = Math.max(most, jet); if (i > sr * 0.02 && jet < 0.03 * most && Math.abs(P) < over * 0.05) break;
       if (hole >= end && Math.abs(P) < over * 1e-3 && Math.abs(Q) * res < over * 1e-3) break;
     }
     for (i = Math.max(0, out.length - 32); i < out.length; i++) out[i] *= (out.length - i) / 32;
     return out;
   }
-  function single(mm, mu, fs) {
-    var b = burst(mm / 1000, mud(mu), S.random(3), fs), out = new Float32Array(Math.ceil(0.15 * fs)), peak = 0;
+  var LAVA = { rho: 2600, mu: 100, sigma: 0.35, yieldPa: 20, tempC: 1150 };
+  function single(mm, fluid, fs) {
+    var b = burst(mm / 1000, fluid, S.random(3), fs), out = new Float32Array(Math.ceil((fluid === LAVA ? 0.6 : 0.15) * fs)), peak = 0;
     b.forEach(function (v) { peak = Math.max(peak, Math.abs(v)); });
     b.forEach(function (v, i) { if (i < out.length) out[i] = 0.7 * v / peak; });
     return out;
@@ -246,9 +262,10 @@ var Lesson = (function () {
 
   var SOUNDS = {
     holes: function (fs) { return [slide(0.1, 0.1, fs), slide(0.4, 0.4, fs), slide(0.1, 0.4, fs)]; },
-    plop: function (fs) { return [single(25, 0.5, fs)]; },
-    sizes: function (fs) { return [10, 25, 100].map(function (mm) { return single(mm, 0.5, fs); }); },
-    thick: function (fs) { return [0.001, 0.5, 10].map(function (mu) { return single(25, mu, fs); }); },
+    plop: function (fs) { return [single(25, mud(0.5), fs)]; },
+    sizes: function (fs) { return [10, 25, 100].map(function (mm) { return single(mm, mud(0.5), fs); }); },
+    thick: function (fs) { return [0.001, 0.5, 10].map(function (mu) { return single(25, mud(mu), fs); }); },
+    lava: function (fs) { return [single(150, mud(0.5), fs), single(150, LAVA, fs)]; },
     pool: function (fs) { return [pool(25, 1, 0.5, 4, true, fs), pool(25, 1, 0.5, 4, false, fs)]; },
     own: function (fs, o) { return [pool(o.size, o.gas, o.sticky, 4, false, fs)]; }
   };

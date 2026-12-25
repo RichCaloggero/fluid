@@ -32,6 +32,11 @@ for (const [n, o] of [['Brook', {}], ['Large', { air: 0.02 }]]) {
   const x = mean(FC), y = mean(every), e = FC.bandError(x, y), l = 10 * Math.log10(x.power / y.power);
   check(e < 1 && Math.abs(l) < 1.5 && Math.abs(x.fluct - y.fluct) < 0.4, `${n}: bubbles made partly as noise match working out every one: spectrum within ${e.toFixed(1)} dB, level ${l.toFixed(1)} dB, flutter ${(x.fluct - y.fluct).toFixed(1)} dB`);
 }
+const burst = (k, R, seed) => FC.burst(R, Object.assign({}, FC.DEFAULTS, FC.FLUIDS[k]), rand(seed), 44100), peakAt = b => b.reduce((m, v, i) => Math.abs(v) > Math.abs(b[m]) ? i : m, 0) / 44.1;
+const rand = a => () => { a = (a * 16807) % 2147483647; return a / 2147483647; }, tenth = k => { let s = 0; for (let i = 1; i <= 10; i++) s += peakAt(burst(k, 0.15, i * 7919)) / 10; return s; };
+check(tenth('mud') < 15 && tenth('lava') > 5 * tenth('mud'), `a 15 cm bubble is loudest ${tenth('mud').toFixed(0)} ms after it splits in mud, and ${tenth('lava').toFixed(0)} ms in lava`);
+let wild = 0; for (let i = 1; i <= 400; i++) { const q = rand(i * 104729), lg = (lo, hi) => lo * Math.pow(hi / lo, q()), R = lg(0.0003, 0.5), p = Object.assign({}, FC.DEFAULTS, { mu: lg(0.001, 1e4), rho: lg(300, 14000), sigma: lg(0.01, 0.6), tempC: 1200 * q() }), held = 4 * p.sigma / R + 0.7 * p.rho * 9.81 * R; if (!FC.burst(R, p, q, 44100).every(v => Math.abs(v) < held * R)) wild++; }
+check(!wild, '400 random bursting bubbles, down to 0.3 mm, all stay within reason');
 check(quick(scene('Honey')).info.spl < 10, 'honey over rocks would be inaudible in real life');
 const spl = n => quick(scene(n)).info.spl;
 check(spl('Brook') < spl('Mountain') && spl('Mountain') < spl('Large'), 'brook, river and large waterfall get louder in that order');

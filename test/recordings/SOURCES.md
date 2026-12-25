@@ -36,4 +36,4 @@ CC BY 4.0 licence: <https://creativecommons.org/licenses/by/4.0/>
 ## US government, public domain
 
 - `mud-pots-yellowstone-nps.mp3`: Artists' Paintpots, Yellowstone, from the National Park Service sound library. A web search summary said the library is in the public domain; confirm on the page before publishing the file. <https://www.nps.gov/yell/learn/photosmultimedia/sounds-artistpaintpots.htm>
-- `lava-lake-halemaumau-usgs.mp3`: lava lake inside Halema'uma'u crater, Kilauea, 14 February 2011, by the USGS Hawaiian Volcano Observatory. Marked public domain. <https://www.usgs.gov/media/audio/lava-lake-activity-inside-halemaumau-crater>
+- `lava-lake-halemaumau-usgs.mp3`: lava lake inside Halema'uma'u crater, Kilauea, 14 February 2011, by the USGS Hawaiian Volcano Observatory. Marked public domain. USGS says the steady wash is churning lava releasing gas, and the sharp pops are rocks falling from the vent wall, so only seconds 7 to 12 are compared with the synthesiser. <https://www.usgs.gov/media/audio/lava-lake-activity-inside-halemaumau-crater>

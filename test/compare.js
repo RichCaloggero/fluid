@@ -7,9 +7,10 @@ const lib = require('./fluid-lib.js'), fs = require('fs'), path = require('path'
 const [mode, word = '', seed = '1'] = process.argv.slice(2), RATE = 44100;
 const FC = lib.loadCore(process.env.FLUID_CORE || lib.PAGE);
 // Where in each long recording to start measuring, in seconds, to avoid handling noise and speech
-const START = { 'mud-volcanoes': 100, 'mud-pots': 20 };
+// For the lava lake, only 5 seconds are used: the loud pops elsewhere are rocks falling in, which the synthesiser does not model
+const START = { 'mud-volcanoes': 100, 'mud-pots': 20, 'lava-lake': 7 }, LENGTH = { 'lava-lake': 5 };
 const files = fs.readdirSync(lib.RECORDINGS).filter(f => /\.(mp3|wav|ogg|flac)$/i.test(f)).sort();
-const measureFile = f => { const k = Object.keys(START).find(s => f.startsWith(s)), w = lib.readAudio(path.join(lib.RECORDINGS, f), k ? START[k] : 0); return FC.analyze(FC.mix(w.L, w.R), w.fs); };
+const measureFile = f => { const k = Object.keys(START).find(s => f.startsWith(s)), w = lib.readAudio(path.join(lib.RECORDINGS, f), k ? START[k] : 0, LENGTH[k] || 20); return FC.analyze(FC.mix(w.L, w.R), w.fs); };
 const share = word.match(/^(\d+)\/(\d+)$/);
 const pick = (list, name) => list.filter((x, i) => share ? i % share[2] === share[1] - 1 : name(x).toLowerCase().includes(word.toLowerCase()));
 

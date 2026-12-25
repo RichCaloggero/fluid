@@ -125,7 +125,8 @@
   <li><strong>Drops and splashes.</strong> A fast, runny sheet breaks into drops. Each pushes on the surface for a fraction of a millisecond.
       A hard surface gives a bright tick, a soft one a dull pat. Metal and wood also ring.</li>
   <li><strong>Bursting bubbles.</strong> Gas coming up through thick fluid makes domes. When the skin splits, the gas inside
-      rings like a bottle whose neck is quickly widening. This is the plop of mud and porridge.</li>
+      rings like a bottle whose neck is quickly widening. This is the plop of mud and porridge.
+      Lava is so sticky that its skin opens slowly, and the gas rushes out with a whoosh instead.</li>
   <li><strong>Roar.</strong> The deep push of churning fluid, clouds of bubbles swelling together, and the rush of escaping gas.</li>
 </ul>
 <p>Use the "Listen to" control to hear each source alone.</p>
@@ -151,12 +152,13 @@
   <li>Trapped bubble size overrides the physics unless it is 1. It is there so you can hear what bubble size does.</li>
   <li>Every spill point has the same width, depth and speed of flow.</li>
   <li>How hard each new bubble is set ringing, and the strength of the roar and gas rush, were chosen by comparison with recordings.</li>
+  <li>How slowly a lava bubble opens, and how loudly its gas rushes out, are estimates.</li>
   <li>Sound levels in decibels are estimates of the right order, not predictions.</li>
   <li>Fluid properties are typical values. Real mud, porridge and lava vary enormously.</li>
   <li>Places are diffuse reverberation with a chosen decay, not a model of a particular cave or gorge.</li>
   <li>In dense flows, only the largest trapped bubbles, up to 9,000 per second, are worked out one by one. The rest overlap so much that they are made together, as noise with the spectrum and loudness those bubbles would have.</li>
   <li>In very dense flows, only a random share of the drops and bursting bubbles is worked out, each one louder, to keep the same average power.</li>
-  <li>Left out: rocks knocking, waves, and the resonance of a bottle or glass being filled.</li>
+  <li>Left out: rocks knocking together or falling in, waves, and the resonance of a bottle or glass being filled.</li>
 </ul>
 </main>
 <footer>Runs entirely in the browser. Web Audio for playback, plain JavaScript for the physics.</footer>
@@ -170,7 +172,7 @@
   'use strict';
   var FC = {};
   var PI = Math.PI, G = 9.81, P0 = 101325, GAMMA = 1.4, RHO_AIR = 1.2, C_AIR = 343, C_LIQ = 1481, D_AIR = 2.1e-5;
-  var MAX_BUBBLES = 9000, OVERLAP = 60, MAX_DROPS = 4000, MAX_BURSTS = 400, GAS_SPREAD = 0.65, KICK = 7, HISS = 2;   // most events drawn per second
+  var MAX_BUBBLES = 9000, OVERLAP = 60, MAX_DROPS = 4000, MAX_BURSTS = 400, GAS_SPREAD = 0.65, KICK = 7, HISS = 2, JET = 0.4, SURGE = 0.2;   // most events drawn per second
 
   /* ---------- what is flowing ----------
      rho density kg/m3, mu viscosity Pa s, sigma surface tension N/m,
@@ -251,7 +253,7 @@
     scene('Porridge on the boil', 'porridge', 'still', 'room', { depth: 0.05, slope: 0, width: 0.1, sites: 4, gas: 0.6, gasR: 7, distance: 0.4 }, 'porridge-boiling'),
     scene('Hot mud pots', 'mud', 'still', 'open', { depth: 0.3, slope: 0, width: 0.1, sites: 8, gas: 30, gasR: 25, distance: 2 }, 'mud-pots-yellowstone'),
     scene('Mud volcano', 'mud', 'still', 'open', { depth: 0.3, slope: 0, width: 0.1, sites: 3, gas: 20, gasR: 40, tempC: 25, distance: 1 }, 'mud-volcanoes'),
-    scene('Lava lake', 'lava', 'still', 'gorge', { depth: 5, slope: 0, width: 0.1, sites: 24, gas: 30, gasR: 80, distance: 100 }, 'lava-lake'),
+    scene('Lava lake', 'lava', 'still', 'gorge', { depth: 5, slope: 0, width: 0.1, sites: 24, gas: 300, gasR: 150, wet: 0.3, distance: 100 }, 'lava-lake'),
     scene('Mercury over small rocks', 'mercury', 'pebbles', 'room', { depth: 0.01, slope: 5, width: 0.08, sites: 3, air: 1, distance: 1 })
   ];
 
@@ -426,22 +428,29 @@
   FC.burst = function (R, p, r, sr) {
     var c = 331.3 * Math.sqrt(1 + p.tempC / 273.15), rg = RHO_AIR * (C_AIR / c) * (C_AIR / c);
     var film = 3e-6 + 0.012 * R * p.mu / (p.mu + 0.05);
+    var thick = p.mu * p.mu / (p.mu * p.mu + 900); film *= 1 + 7 * thick;  // very sticky fluids, like lava, drain slowly and keep a thick skin
     film *= Math.exp(0.4 * gauss(r));
     var over = 4 * p.sigma / R + 0.7 * p.rho * G * R + 2 * p.yieldPa;    // pressure held in, Pa
     var V = 2.6 * R * R * R, vin = Math.sqrt(2 * p.sigma / (p.rho * film) + over * R / (p.rho * film));
     var rate = p.sigma / (2 * p.mu * film) + over * R / (6 * p.mu * film);
-    var hole = 0.03 * R, end = 0.85 * R, P = over, Q = 0, os = 4, dt = 1 / (sr * os), out = [], K = rg * c * c / V;
-    for (var i = 0; i < sr * 0.12; i++) {
-      var rough = 0.6 * gauss(r);                                          // turbulence in the escaping gas
+    var hole = 0.03 * R / (1 + 9 * thick), end = 0.85 * R, P = over, Q = 0, os = 4, dt = 1 / (sr * os), out = [], K = rg * c * c / V;
+    // As gas escapes the dome sinks, which keeps pushing more out: at a rate set by its weight, and by stickiness
+    var sink = thick * V / (4 * p.mu / over + Math.sqrt(R / G)), most = 0, n1 = 0, n2 = 0;
+    for (var i = 0; i < sr * (0.12 + 4 * R); i++) {
+      var rough = Math.min(0.9, 0.6 * (1 - thick) * gauss(r));                                          // turbulence in the escaping gas
       for (var o = 0; o < os; o++) {
         if (hole < end) hole = Math.min(end, hole + dt / (1 / (hole * rate) + 1 / vin));
-        var A = PI * hole * hole, M = rg * 1.7 * hole / A, w2 = K / M;
+        var A = PI * hole * hole, M = Math.max(rg * 1.7 * hole / A, K * dt * dt), w2 = K / M;   // the limit keeps ultrasonic bubbles stable
         var res = rg * w2 / (2 * PI * c) + 0.5 * rg * Math.abs(Q) / (A * A) + 0.2 * Math.sqrt(w2) * M;   // sound radiated, jetting, ragged rim
         var u = Q / A, push = P + rough * 0.5 * rg * u * u;
         Q = (Q + dt * push / M) / (1 + dt * res / M);
-        P -= dt * K * Q;
+        P -= dt * K * (Q - sink * Math.max(0, 1 - P / over) * (1 - hole / end));
       }
-      out.push(RHO_AIR * (push - res * Q) / M / (2 * PI));
+      // When the hole opens slowly, gas rushes through it for long enough to be heard: louder when fast, and deeper as the hole widens
+      var jet = Math.min(c, Math.abs(Q) / A), wide = 1 - Math.exp(-2 * PI * Math.min(0.4 * sr, 0.2 * jet / (2 * hole)) / sr);
+      n1 += wide * (gauss(r) - n1); n2 += wide * 0.3 * (n1 - n2);
+      out.push(RHO_AIR * (push - res * Q) / M / (2 * PI) + thick * JET * rg * jet * jet * jet * hole / c * (n1 - n2) / Math.sqrt(wide + 1e-9));
+      most = Math.max(most, jet); if (i > sr * 0.02 && jet < 0.03 * most && Math.abs(P) < over * 0.05) break;
       if (hole >= end && Math.abs(P) < over * 1e-3 && Math.abs(Q) * res < over * 1e-3) break;
     }
     // Take out the unphysical step at the end, if any is left
@@ -491,9 +500,24 @@
     return { fc: fc, f0: f0, n: Math.max(1, Math.round(p.sites)), at: function (f) {
       var s = f / fc, a = Fr / Math.sqrt(fc) / Math.pow(1 + s * s, 0.9) * f / C_AIR;
       var x = f / f0, c = cloud / Math.sqrt(f0) / Math.sqrt(Math.pow(1 - x * x, 2) + x * x / 4) * x * x / (1 + x * x);
-      var y = f / fh, g = hiss / Math.sqrt(fh) * y / (1 + y * y);
-      return Math.sqrt(a * a + c * c + g * g);
-    } };
+      return Math.sqrt(a * a + c * c);
+    }, gas: function (f) { var y = f / fh; return hiss / Math.sqrt(fh) * y / (1 + y * y); } };
+  }
+  // The wash of gas escaping all over the surface, added to both ears. It surges and sinks, as the churning does.
+  function addGasWash(L, R, roar, amp, sr, r) {
+    var n = L.length, T = n / sr, u = new Float64Array(n), v = new Float64Array(n), waves = [], i, k, j;
+    for (k = 1; k < n / 2; k++) {
+      var s = 1.4 * amp * roar.gas(k * sr / n);
+      u[k] = s * gauss(r); v[k] = s * gauss(r); u[n - k] = s * gauss(r); v[n - k] = s * gauss(r);
+    }
+    fft(u, v, true);
+    // Slow random swells, from one every five seconds to three a second. Each fits the loop a whole number of times.
+    for (j = 0; j < 16; j++) waves.push([Math.max(1, Math.round(T * 0.2 * Math.pow(15, (j + r()) / 16))), 2 * PI * r()]);
+    for (i = 0; i < n; i += 64) {
+      var g = 0; for (j = 0; j < 16; j++) g += Math.cos(2 * PI * waves[j][0] * i / n + waves[j][1]);
+      var now = Math.exp(SURGE * g / Math.sqrt(8) - SURGE * SURGE), last = i ? was : now, was = now;
+      for (k = 0; k < 64; k++) { var e = last + (now - last) * k / 64; L[i + k] += e * u[i + k]; R[i + k] += e * (0.5 * u[i + k] + 0.866 * v[i + k]); }
+    }
   }
 
   /* ---------- the place ---------- */
@@ -546,7 +570,7 @@
     var dv = PI / 6 * Math.pow(F.dropSize, 3) * 1.6, wantD = dv > 0 && on('drops') ? sites * F.dropFlow * (1.15 - p.pool) / dv : 0;
     var keepD = Math.min(1, MAX_DROPS / Math.max(wantD, 1e-9)), upD = 1 / Math.sqrt(keepD);
     var Rg = p.gasR / 1000, gv = 4 / 3 * PI * Rg * Rg * Rg * GAS_VOL, wantG = on('bursts') ? p.gas / 1e3 / gv : 0;
-    var keepG = Math.min(1, MAX_BURSTS / Math.max(wantG, 1e-9)), upG = 1 / Math.sqrt(keepG);
+    var slowG = p.mu * p.mu / (p.mu * p.mu + 900), keepG = Math.min(1, MAX_BURSTS * (1 - 0.8 * slowG) / Math.max(wantG, 1e-9)), upG = 1 / Math.sqrt(keepG);
     info.bubbles = wantB; info.drops = wantD; info.bursts = wantG; info.keepBubbles = keepB;
 
     for (s = 0; s < sites; s++) {
@@ -610,8 +634,9 @@
     // Roar and place are applied to the whole loop at once, as spectra, so the loop has no seam.
     var roar = on('roar') ? roarShape(p, F) : null, ir = placeResponse(p, sr, n, r), HL = null, HR = null, k, m;
     if (ir) { HL = ir[0]; HR = ir[1]; fft(HL, HR, false); }
-    fft(L, R, false);
     var amp = roar ? Math.sqrt(roar.n) / p.distance * Math.sqrt(n * sr / 2) : 0, lost = 3e-10 * p.distance;
+    if (roar && p.gas > 0) addGasWash(L, R, roar, amp, sr, r);
+    fft(L, R, false);
     for (k = 0; k <= n / 2; k++) {
       m = (n - k) & (n - 1);
       var lr = (L[k] + L[m]) / 2, li = (R[k] - R[m]) / 2, rr = (R[k] + R[m]) / 2, ri = (L[m] - L[k]) / 2, f = k * sr / n;
